@@ -1,14 +1,10 @@
 <div align="center">
 
-<a href="https://github.com/Dev-2141?tab=repositories"><img src="./generated/hero.svg" width="100%" alt="Devapriyan G S, aka Hebi — builds AI agents, web apps and hardware"/></a>
-
-<img src="./generated/divider.svg" width="100%" alt=""/>
+<a href="https://github.com/Dev-2141?tab=repositories"><img src="./generated/hero.svg" width="100%" alt="Dev"/></a>
 
 <img src="./generated/t-stack.svg" width="100%" alt="Stack"/>
 
 <img src="./generated/stack.svg" width="100%" alt="Tech stack"/>
-
-<img src="./generated/divider.svg" width="100%" alt=""/>
 
 <img src="./generated/t-projects.svg" width="100%" alt="Builds"/>
 
@@ -23,22 +19,18 @@
 <a href="https://github.com/Dev-2141/spectra-raw"><img src="./generated/project-spectra-raw.svg" width="49%" alt="spectra-raw"/></a>
 <!-- PROJECTS:END -->
 
-<img src="./generated/divider.svg" width="100%" alt=""/>
-
 <img src="./generated/t-stats.svg" width="100%" alt="Stats"/>
 
 <img src="./generated/stats.svg" width="100%" alt="Live GitHub stats"/>
-
-<img src="./generated/divider.svg" width="100%" alt=""/>
 
 <a href="https://github.com/Dev-2141"><img src="./generated/btn-github.svg" width="32%" alt="GitHub — Dev-2141"/></a>
 <a href="https://github.com/Dev-2141?tab=repositories"><img src="./generated/btn-repos.svg" width="32%" alt="Repos — dive in"/></a>
 <a href="https://github.com/Dev-2141?tab=followers"><img src="./generated/btn-follow.svg" width="32%" alt="Follow — say hi"/></a>
 
-<br/><br/>
+<br/>
 
 <img src="./generated/footer.svg" width="100%" alt="See you again, in 16 languages"/>
 
-<img src="https://komarev.com/ghpvc/?username=Dev-2141&label=VISITORS&style=flat-square&color=8E5CC4&labelColor=0E0B14" alt="profile visitors"/>
+<img src="https://komarev.com/ghpvc/?username=Dev-2141&label=VISITORS&style=flat-square&color=7B4FA8&labelColor=0D1117" alt="profile visitors"/>
 
 </div>

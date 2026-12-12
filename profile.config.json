@@ -2,31 +2,7 @@
   "user": "Dev-2141",
   "timezone": "Asia/Kolkata",
   "hero": {
-    "name": "Devapriyan",
-    "aka": "AKA HEBI",
-    "sticker": "OPEN TO COLLAB ✦ VIBE CODING ✦ ",
-    "phrases": [
-      "I build AI agents & MCP servers.",
-      "I ship web apps in TypeScript.",
-      "I write Python that talks to hardware."
-    ],
-    "tags": [
-      [
-        "AI",
-        "purple",
-        "robot"
-      ],
-      [
-        "WEB",
-        "teal",
-        "braces"
-      ],
-      [
-        "HARDWARE",
-        "orange",
-        "chip"
-      ]
-    ]
+    "name": "Dev"
   },
   "projects": {
     "max": 6,

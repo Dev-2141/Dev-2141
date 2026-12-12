@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# one refresh at a time, so two runs never race each other to push
+concurrency:
+  group: build-profile-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,13 +25,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/build.mjs
+      - name: build
+        id: build
+        run: echo "summary=$(node scripts/build.mjs | tail -n 1)" >> "$GITHUB_OUTPUT"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # a broken SVG shows as a broken image on the profile, so never commit one
+      - name: check every card is valid
+        run: |
+          command -v xmllint >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils; }
+          xmllint --noout generated/*.svg
       - name: commit
+        env:
+          SUMMARY: ${{ steps.build.outputs.summary }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A generated README.md
-          git diff --cached --quiet || git commit -m "chore: refresh live profile cards"
-          git push
+          if git diff --cached --quiet; then echo "nothing changed, nothing to commit"; exit 0; fi
+          git commit -m "chore: refresh profile (${SUMMARY#built doodle profile · })"
+          # if something else was pushed meanwhile, stack this refresh on top instead of failing
+          for i in 1 2 3; do git push && exit 0; git pull --rebase origin "$BRANCH"; done
+          exit 1
