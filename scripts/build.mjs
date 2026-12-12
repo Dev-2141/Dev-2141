@@ -408,6 +408,7 @@ function blurb(r) {
   for (const para of md.split(/\n\s*\n/)) {
     const t = para.split("\n").filter((l) => !/^\s*(#|!\[|\[!\[|\||>|-{3,}|={3,})/.test(l)).join(" ")
       .replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`~]/g, "").replace(/\s+/g, " ").trim();
+    if ((t.match(/ · | \| /g) ?? []).length >= 2) continue; // a row of nav links, not a description
     if (t.length >= 30) return t.length > 150 ? t.slice(0, 147).replace(/\s+\S*$/, "") + "…" : t;
   }
   return null;

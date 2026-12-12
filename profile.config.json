@@ -34,6 +34,13 @@
       "Dev-2141"
     ],
     "overrides": {
+      "LATO-LATEX_EDITOR": {
+        "tagline": "A self-hostable LaTeX studio with a live PDF preview, history, sharing and live co-editing.",
+        "tags": [
+          "LaTeX",
+          "Next.js"
+        ]
+      },
       "Edusphere": {
         "tagline": "Learn anything, Coursera-style — curated YouTube courses in one clean platform.",
         "tags": [
