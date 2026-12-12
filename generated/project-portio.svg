@@ -30,7 +30,7 @@
 <text x="64" y="55" class="m" font-size="13" letter-spacing="2" fill="#A59DB8">★ 0 · 12 NOV</text>
 <text x="28" y="100" class="d" font-size="30" fill="#FFFFFF" stroke="#0A0810" stroke-width="6" stroke-linejoin="round" paint-order="stroke">portio</text>
 <text x="28" y="136" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".8">Something cooking in the lab.</text>
-<rect x="28" y="190" width="110" height="30" rx="15" fill="#E8649E" stroke="#0A0810" stroke-width="2.5"/><text x="83" y="210" text-anchor="middle" class="m" font-size="13" fill="#0A0810">TypeScript</text><rect x="146" y="190" width="68" height="30" rx="15" fill="#2A2238" stroke="#0A0810" stroke-width="2.5"/><text x="180" y="210" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">React</text><rect x="222" y="190" width="93.2" height="30" rx="15" fill="#2A2238" stroke="#0A0810" stroke-width="2.5"/><text x="268.6" y="210" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">Three.js</text>
+<rect x="28" y="190" width="51.2" height="30" rx="15" fill="#E8649E" stroke="#0A0810" stroke-width="2.5"/><text x="53.6" y="210" text-anchor="middle" class="m" font-size="13" fill="#0A0810">CSS</text>
 <g><animateTransform attributeName="transform" type="translate" values="0 0;5 -5;0 0" dur="1.6s" begin="0.6s" repeatCount="indefinite"/>
 <text x="550" y="216" text-anchor="end" class="d" font-size="28" fill="#E8649E" stroke="#0A0810" stroke-width="5" paint-order="stroke">↗</text></g></g>
 <rect x="2" y="2" width="576" height="246" rx="24" fill="none" stroke="#0A0810" stroke-width="4"/>
