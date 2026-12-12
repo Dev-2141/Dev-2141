@@ -600,9 +600,8 @@ async function load() {
 const { user, yearly } = FIXTURE ? JSON.parse(readFileSync(FIXTURE, "utf8")) : await load();
 const years = user.contributionsCollection.contributionYears;
 
-// the photo inside the hero: assets/dp.jpg (a square crop of the profile picture)
-const dpFile = new URL("assets/dp.jpg", root);
-const dp = existsSync(dpFile) ? `data:image/jpeg;base64,${readFileSync(dpFile).toString("base64")}` : null;
+// Dev's own "dev" logo (the word, notes and heart), traced from his image once and kept as paths
+const LOGO = JSON.parse(readFileSync(new URL("assets/logo.json", root)));
 
 const todayISO = new Date().toLocaleDateString("en-CA", { timeZone: config.timezone });
 const repos = user.repositories.nodes.filter((r) => !r.isFork);
@@ -724,89 +723,88 @@ const inRect = (x0, y0, x1, y1) => (x, y, r = 0) => x > x0 - r * 0.45 && x < x1 
 const roundRectD = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
 
 /* ------------------------------------------------------------------ hero */
-// The whole intro in one picture: the photo and Dev's "dev" mark (lowercase, music notes and a heart above
-// the v, like his own logo), in a doodle wall of things from his life. The only word is the name.
+// The intro is Dev's own logo, exactly as he drew it (the word, the notes and the heart, traced into paths),
+// made of clear glass like Apple's: the doodle wall behind shows through it frosted and brightened, with a
+// bright rim, a soft lit top and a shine that sweeps across. The notes bob and the heart rocks.
 {
-  const w = 1200, h = 660, px = 260, py = 320, pr = 165;
-  const word = String(config.hero.name || "dev").toLowerCase();
-
-  // the letters, drawn with the same shaded bands as the doodles: bold, round and geometric like the logo
-  // (baseline at y = 0, x-height 150, stroke centres; no font needed)
-  const GLYPHS = {
-    d: [128, ["M64 -75m-52 0a52 52 0 1 0 104 0a52 52 0 1 0 -104 0", "M116 -232V0"]],
-    e: [116, ["M8 -75H112A52 52 0 1 0 98 -38"]],
-    v: [124, ["M0 -150L62 0L124 -150"]],
-  };
-  const sc = 1.22, gap = 58, sw = 46;
-  const widths = [...word].map((c) => GLYPHS[c]?.[0] ?? 110);
-  const total = (widths.reduce((a, b) => a + b, 0) + gap * (word.length - 1)) * sc, nameCx = 820, base = py + 112;
-  let lx = 0;
-  const xs = widths.map((lw) => { const x = lx; lx += lw + gap; return x; });
-  const drips = [];
-  const letters = [...word].map((c, i) => {
-    const g = GLYPHS[c] ? `<g transform="translate(9 10)" fill="none" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[c][1].map((d) => `<path d="${d}" stroke="${K}" stroke-width="${sw + 9}"/>`).join("")}${GLYPHS[c][1].map((d) => `<path d="${d}" stroke="${C.purple[2]}" stroke-width="${sw}"/>`).join("")}</g>
-        ${tubes(GLYPHS[c][1], "cream", sw, { flow: 5, delay: i * 1.4 })}`
-      : `<text y="0" class="d o" font-size="220" stroke-width="12" fill="${C.cream[0]}">${esc(c)}</text>`;
-    return `<g transform="translate(${xs[i]} 0)"><g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 3;0 0" keyTimes="0;0.4;0.75;1" dur="3.4s" begin="${f(-i * 0.4)}s" repeatCount="indefinite" calcMode="spline" keySplines="${loop(3)}"/>
-      <g transform="scale(0)">${popIn(0.2 + i * 0.16)}${g}</g></g></g>`;
+  const w = 1200, h = 660, sc = 1.16;
+  const [bx, by, bw, bh] = LOGO.box;
+  const Tx = f(600 - (bx + bw / 2) * sc), Ty = f(292 - (by + bh / 2) * sc);
+  const parts = ["word", "note2", "noteTop", "heart", "noteRight"].map((k) => ({ k, ...LOGO[k] }));
+  // one motion per part, in the logo's own pixel space; the same lines move its glass and its window onto the wall
+  const motion = (k, cx, cy) => ({
+    word: "",
+    note2: `<animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="${loop(2)}" dur="2.8s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate" values="-3 ${cx} ${cy};4 ${cx} ${cy};-3 ${cx} ${cy}" keyTimes="0;0.5;1" calcMode="spline" keySplines="${loop(2)}" dur="2.8s" repeatCount="indefinite" additive="sum"/>`,
+    noteTop: `<animateTransform attributeName="transform" type="translate" values="0 0;-4 -12;0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="${loop(2)}" dur="3.2s" begin="-1s" repeatCount="indefinite" additive="sum"/>`,
+    noteRight: `<animateTransform attributeName="transform" type="translate" values="0 0;5 -11;0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="${loop(2)}" dur="3s" begin="-0.6s" repeatCount="indefinite" additive="sum"/>`,
+    heart: `<animateTransform attributeName="transform" type="rotate" values="-7 ${cx} ${cy};7 ${cx} ${cy};-7 ${cx} ${cy}" keyTimes="0;0.5;1" calcMode="spline" keySplines="${loop(2)}" dur="1.6s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="${loop(2)}" dur="1.6s" repeatCount="indefinite" additive="sum"/>`,
+  })[k];
+  const tint = { word: W, note2: W, noteTop: W, noteRight: W, heart: C.magenta[1] };
+  const clipPaths = parts.map(({ k, d, bbox: [x, y, pw, ph] }) => `<path d="${d}" fill-rule="evenodd">${motion(k, f(x + pw / 2), f(y + ph / 2))}</path>`).join("");
+  const glass = parts.map(({ k, d, bbox: [x, y, pw, ph] }, i) => {
+    const cx = f(x + pw / 2), cy = f(y + ph / 2);
+    return `<g>${motion(k, cx, cy)}
+      <clipPath id="g${i}"><path d="${d}" fill-rule="evenodd"/></clipPath>
+      <g clip-path="url(#g${i})">
+        <rect x="${x - 4}" y="${y - 4}" width="${pw + 8}" height="${ph + 8}" fill="${tint[k]}" opacity="${k === "heart" ? 0.34 : 0.2}"/>
+        <rect x="${x - 4}" y="${y - 4}" width="${pw + 8}" height="${ph + 8}" fill="url(#gTop)"/>
+        <path d="${d}" fill="none" stroke="${W}" stroke-opacity=".5" stroke-width="16" filter="url(#gIn)"/>
+        ${k === "heart" ? `<path d="${d}" fill="${C.magenta[0]}" opacity="0"><animate attributeName="opacity" values="0;.45;0;.3;0;0" keyTimes="0;0.12;0.24;0.36;0.5;1" dur="1.4s" repeatCount="indefinite"/></path>` : ""}
+      </g>
+      <path d="${d}" fill="none" stroke="url(#gRim)" stroke-width="3.2" stroke-linejoin="round"/>
+    </g>`;
   }).join("");
-  // paint dripping off the d's stem and the v's point
-  const di = word.indexOf("d"), vi = word.indexOf("v");
-  if (di >= 0) drips.push(`<g transform="translate(${xs[di] + 116} 16)">${drip(34, 12, "cream", 4.2)}</g>`);
-  if (vi >= 0) drips.push(`<g transform="translate(${xs[vi] + 62} 16)">${drip(26, 10, "cream", 3.6, 1.5)}</g>`);
-  // the music notes and the heart above the v, as in the logo: they bob, and the heart beats
-  const vx = vi >= 0 ? xs[vi] : xs[xs.length - 1];
-  const crown = `
-    <g transform="translate(${vx - 30} -168)"><g>${float(0, -12, 2.6)}<g transform="scale(1.25)">${note2("gold")}</g></g></g>
-    <g transform="translate(${vx - 74} -208)"><g>${float(-4, -10, 3.1, 1)}<g transform="rotate(-12) scale(0.8)">${note1("teal")}</g></g></g>
-    <g transform="translate(${vx + 82} -176)"><g>${float(4, -10, 2.8, 0.6)}<g transform="rotate(10) scale(0.85)">${note1("lavender")}</g></g></g>
-    <g transform="translate(${vx + 136} -232)"><g>${beat(1.4)}<g transform="rotate(14) scale(1.25)">${heart("magenta")}</g></g></g>`;
-  const name = `<g transform="translate(${f(nameCx - total / 2)} ${base}) scale(${sc})">${drips.join("")}${letters}${crown}</g>`;
+  // the sweeping shine, clipped to the whole mark
+  const sheen = `<g clip-path="url(#gAll)"><rect x="${bx - 300}" y="${by - 100}" width="120" height="${bh + 200}" fill="url(#gSheen)" transform="rotate(18 ${bx} ${by})">
+      <animateTransform attributeName="transform" type="translate" values="0 0;${bw + 600} 0;${bw + 600} 0" keyTimes="0;0.45;1" dur="5.5s" repeatCount="indefinite" additive="sum"/></rect></g>`;
+  const logo = `<g transform="translate(${Tx} ${Ty}) scale(${sc})">
+    <g opacity=".55" filter="url(#gShadow)" transform="translate(4 12)">${parts.map(({ d }) => `<path d="${d}" fill="#000" fill-rule="evenodd"/>`).join("")}</g>
+    <g clip-path="url(#gAll)"><use href="#art" transform="scale(${f(1000 / sc) / 1000}) translate(${-Tx} ${-Ty})" filter="url(#frost)"/></g>
+    ${glass}${sheen}</g>`;
+  const glassDefs = `
+    <clipPath id="gAll">${clipPaths}</clipPath>
+    <filter id="frost" filterUnits="userSpaceOnUse" x="${f(Tx + (bx - 40) * sc)}" y="${f(Ty + (by - 40) * sc)}" width="${f((bw + 80) * sc)}" height="${f((bh + 80) * sc)}" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="9"/><feColorMatrix type="saturate" values="1.7"/>
+      <feComponentTransfer><feFuncR type="linear" slope="1.35" intercept=".07"/><feFuncG type="linear" slope="1.35" intercept=".07"/><feFuncB type="linear" slope="1.35" intercept=".09"/></feComponentTransfer></filter>
+    <filter id="gIn" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="gShadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+    <linearGradient id="gTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${W}" stop-opacity=".42"/><stop offset=".45" stop-color="${W}" stop-opacity=".08"/><stop offset="1" stop-color="${W}" stop-opacity=".02"/></linearGradient>
+    <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${W}" stop-opacity=".95"/><stop offset=".4" stop-color="${W}" stop-opacity=".35"/><stop offset=".7" stop-color="${W}" stop-opacity=".2"/><stop offset="1" stop-color="${W}" stop-opacity=".7"/></linearGradient>
+    <linearGradient id="gSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${W}" stop-opacity="0"/><stop offset=".5" stop-color="${W}" stop-opacity=".45"/><stop offset="1" stop-color="${W}" stop-opacity="0"/></linearGradient>`;
 
-  // things from his life pinned round the edges; the wall fills in lightly round them
+  // things from his life round the edges; the wall fills in lightly round them and runs behind the glass
   const objects = [
     [1118, 506, 66, violin(), { s: 0.62, r: 28, motions: [wiggle(4, 3.4)] }],
     [92, 520, 56, backpack(), { s: 0.58, r: -8, motions: [wiggle(4, 3)] }],
-    [790, 70, 50, laptop(), { s: 0.56, r: 6, motions: [wiggle(2.5, 5), float(0, -6, 4.2)] }],
-    [470, 90, 44, cup(), { s: 0.62, r: -8, motions: [wiggle(4, 3.6, 1)] }],
-    [640, 76, 48, camera(), { s: 0.66, r: -10, motions: [float(0, -5, 3.4)] }],
-    [866, 524, 50, sketchbook(), { s: 0.6, r: 6, motions: [float(0, -5, 3.6)] }],
-    [548, 528, 46, palette(), { s: 0.6, r: -10, motions: [wiggle(5, 3.2)] }],
-    [706, 534, 44, shield(), { s: 0.6, r: 6, motions: [float(0, -5, 3.2)] }],
-    [1140, 74, 44, compass(), { s: 0.68, r: 10, motions: [float(3, -4, 3.8)] }],
-    [44, 110, 54, mountains(), { s: 0.62, motions: [float(0, -4, 4.4)] }],
-    [400, 536, 42, briefcase(), { s: 0.56, r: -6, motions: [wiggle(4, 3.6)] }],
-    [1166, 330, 40, plane(), { s: 0.7, r: -14, motions: [float(-8, -10, 3.4)] }],
-    [250, 64, 44, headphones("magenta"), { s: 0.58, r: -8, motions: [wiggle(5, 2.8)] }],
+    [1110, 92, 56, laptop(), { s: 0.64, r: 6, motions: [wiggle(2.5, 5), float(0, -6, 4.2)] }],
+    [250, 96, 44, cup(), { s: 0.62, r: -8, motions: [wiggle(4, 3.6, 1)] }],
+    [96, 300, 48, camera(), { s: 0.66, r: -10, motions: [float(0, -5, 3.4)] }],
+    [880, 540, 50, sketchbook(), { s: 0.6, r: 6, motions: [float(0, -5, 3.6)] }],
+    [300, 530, 46, palette(), { s: 0.6, r: -10, motions: [wiggle(5, 3.2)] }],
+    [1110, 300, 44, shield(), { s: 0.62, r: 6, motions: [float(0, -5, 3.2)] }],
+    [940, 80, 44, compass(), { s: 0.66, r: 10, motions: [float(3, -4, 3.8)] }],
+    [70, 96, 54, mountains(), { s: 0.62, motions: [float(0, -4, 4.4)] }],
+    [470, 556, 42, briefcase(), { s: 0.56, r: -6, motions: [wiggle(4, 3.6)] }],
+    [720, 560, 40, plane(), { s: 0.7, r: -14, motions: [float(-8, -10, 3.4)] }],
+    [420, 70, 44, headphones("magenta"), { s: 0.58, r: -8, motions: [wiggle(5, 2.8)] }],
   ];
-  const keepPhoto = (x, y, r = 0) => Math.hypot(x - px, y - py) < pr + 40 + r * 0.4;
-  const keepName = inRect(nameCx - total / 2 - 30, base - 300 * sc, nameCx + total / 2 + 60, base + 70);
-  const W1 = wall(w, h - 70, { seed: 41, curls: 0.34, waves: 0.4, bits: 0.42, slack: 1.0, keep: (x, y, r) => keepPhoto(x, y, r) || keepName(x, y, r), taken: objects.map(([x, y, r]) => [x, y, r]) });
+  const W1 = wall(w, h - 70, { seed: 41, curls: 0.28, waves: 0.36, bits: 0.36, slack: 1.0, life: 0.5, lifeScale: 0.42, taken: objects.map(([x, y, r]) => [x, y, r]) });
   const pinned = objects.map(([x, y, , body, o]) => put(x, y, body, o)).join("");
 
-  const photo = `<g transform="translate(${px} ${py})">${[[66, 34, 12, 4.4, 0], [94, 52, 15, 3.8, 1.2], [116, 28, 11, 5, 2.4]].map(([a, L, wd, du, de]) =>
-      `<g transform="rotate(${a - 90}) translate(0 ${pr + 26}) rotate(${-(a - 90)})">${drip(L, wd, "purple", du, de)}</g>`).join("")}</g>
-    <circle cx="${px}" cy="${py}" r="${pr + 15}" fill="${K}"/>
-    ${dp ? `<image href="${dp}" x="${px - pr}" y="${py - pr}" width="${pr * 2}" height="${pr * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>`
-      : `<circle cx="${px}" cy="${py}" r="${pr}" fill="${C.purple[2]}"/>`}
-    <g transform="translate(${px} ${py})">${tubes([circleD(pr + 5)], "purple", 15, { flow: 9 })}
-      <g>${spin(30)}<circle r="${pr + 32}" fill="none" stroke="${K}" stroke-width="9" stroke-dasharray="26 18" stroke-linecap="round"/>
-        <circle r="${pr + 32}" fill="none" stroke="${C.gold[0]}" stroke-width="4.5" stroke-dasharray="26 18" stroke-linecap="round"/></g>
-      <g>${spin(44, true)}${[0, 120, 240].map((a, i) => `<g transform="rotate(${a}) translate(${pr + 32} 0) rotate(${-a}) scale(0.6)">${[note1("gold"), heart("magenta"), note1("teal")][i]}</g>`).join("")}</g></g>`;
-
-  const sparks = [[372, 150, "gold"], [500, 440, "cream"], [1180, 200, "gold"], [960, 470, "teal"], [600, 200, "gold"], [170, 520, "cream"]]
+  const sparks = [[372, 150, "gold"], [500, 440, "cream"], [1180, 200, "gold"], [960, 470, "teal"], [180, 200, "gold"], [170, 420, "cream"]]
     .map(([sx, sy, col], i) => put(sx, sy, `<g opacity="0">${twinkle(2 + (i % 3) * 0.6, i * 0.5)}${sparkle(col)}</g>`, { s: 0.6 + (i % 3) * 0.2, motions: [spin(6 + i)] })).join("");
 
   write("hero.svg", `${open(w, h, "dev")}
-  <defs>${DEFS}${liquidMask("edge", w, h, { inset: 14, seed: 41, drips: 12, len: 64 })}<clipPath id="ph"><circle cx="${px}" cy="${py}" r="${pr}"/></clipPath></defs>
-  <g mask="url(#edge)">
+  <defs>${DEFS}${liquidMask("edge", w, h, { inset: 14, seed: 41, drips: 12, len: 64 })}${glassDefs}</defs>
+  <g mask="url(#edge)"><g id="art">
     ${W1.back}${W1.mid}
-    ${pocket(nameCx, base - 120, total / 2 + 110, 190, 0.85)}${pocket(px, py, pr + 50, pr + 50, 0.8)}
+    ${pocket(600, 300, 330, 210, 0.35)}
     ${pinned}${W1.front}
-  </g>
+  </g></g>
   ${paintEdge(w, h - 14 - 64, "purple", { seed: 42, wd: 20, drips: 11, len: 50 })}
-  ${photo}${name}${sparks}</svg>`);
+  ${logo}${sparks}</svg>`);
 }
 
 /* --------------------------------------------------------- section titles */
@@ -1067,4 +1065,4 @@ const grid = [];
 for (let i = 0; i < cards.length; i += 2) grid.push(cards.slice(i, i + 2).join("\n"));
 writeFileSync(readmePath, readme.replace(/<!-- PROJECTS:START -->[\s\S]*<!-- PROJECTS:END -->/, `<!-- PROJECTS:START -->\n${grid.join("\n<br/>\n")}\n<!-- PROJECTS:END -->`));
 
-console.log(`built doodle profile · ${picked.length} projects${soon ? " + coming soon" : ""} · ${fmt(allTime)} contributions · streak ${streaks.current}/${streaks.longest} · photo ${dp ? "embedded" : "missing"}`);
+console.log(`built doodle profile · ${picked.length} projects${soon ? " + coming soon" : ""} · ${fmt(allTime)} contributions · streak ${streaks.current}/${streaks.longest}`);
