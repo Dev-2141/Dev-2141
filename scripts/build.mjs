@@ -112,6 +112,44 @@ const fadeMask = (id, w, h, inset = 26, sides = "all") => {
   return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-80" y="-80" width="${w + 160}" height="${h + 160}">
     <rect x="${x}" y="${y}" width="${w - 2 * x}" height="${h - 2 * y}" rx="40" fill="#fff" filter="url(#fade)"/></mask>`;
 };
+// A liquid window: wobbly sides and a bottom edge that hangs in drips, each drip slowly stretching and
+// shrinking, with now and then a drop falling off. With goo on, the drips melt into the edge like paint.
+const tongue = (x, top, L, wd) => {
+  const a = wd * 0.55;
+  return `M${f(x - wd)} ${f(top)}L${f(x - a)} ${f(top + L - a)}A${f(a)} ${f(a)} 0 0 0 ${f(x + a)} ${f(top + L - a)}L${f(x + wd)} ${f(top)}Z`;
+};
+function liquidMask(id, w, h, { inset = 20, seed = 7, drips = 10, len = 70, goo = true } = {}) {
+  const R = rng(seed), bot = h - inset - len, j = (n) => (R() - 0.5) * n, pts = [];
+  const nx = Math.max(4, Math.round(w / 120)), ny = Math.max(2, Math.round((bot - inset) / 120));
+  for (let i = 0; i <= nx; i++) pts.push([inset + (i / nx) * (w - 2 * inset), inset + j(14)]);
+  for (let i = 1; i < ny; i++) pts.push([w - inset + j(14), inset + (i / ny) * (bot - inset)]);
+  for (let i = nx; i >= 0; i--) pts.push([inset + (i / nx) * (w - 2 * inset), bot + j(12)]);
+  for (let i = ny - 1; i > 0; i--) pts.push([inset + j(14), inset + (i / ny) * (bot - inset)]);
+  let dd = "";
+  for (let i = 0; i < drips; i++) {
+    const x = inset + 50 + ((i + 0.2 + R() * 0.6) / drips) * (w - 2 * inset - 100), wd = 9 + R() * 13, L1 = len * (0.35 + R() * 0.4), L2 = Math.min(len + inset * 0.6, L1 * (1.35 + R() * 0.4)), dur = 3.5 + R() * 4;
+    dd += `<path d="${tongue(x, bot - 24, L1 + 24, wd)}"><animate attributeName="d" values="${tongue(x, bot - 24, L1 + 24, wd)};${tongue(x, bot - 24, L2 + 24, wd)};${tongue(x, bot - 24, L1 + 24, wd)}" keyTimes="0;0.5;1" calcMode="spline" keySplines="${loop(2)}" dur="${f(dur)}s" begin="${f(-R() * dur)}s" repeatCount="indefinite"/></path>`;
+    if (i % 3 === 1) dd += `<circle cx="${f(x)}" cy="${f(bot + L2)}" r="${f(wd * 0.5)}" opacity="0"><animate attributeName="cy" values="${f(bot + L2)};${f(h + 10)}" dur="${f(dur)}s" begin="${f(R() * dur)}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.8;1" dur="${f(dur)}s" begin="${f(R() * dur)}s" repeatCount="indefinite"/></circle>`;
+  }
+  const g = goo ? `<filter id="${id}g" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -10"/></filter>` : "";
+  return `${g}<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><g fill="#fff"${goo ? ` filter="url(#${id}g)"` : ""}><path d="${spline(pts, true)}"/>${dd}</g></mask>`;
+}
+// a drip of paint hanging from a point, drawn in the ink style; it stretches and shrinks
+function drip(L, wd, col, dur = 4, delay = 0) {
+  const [b, l, s] = C[col], d1 = tongue(0, -6, L, wd), d2 = tongue(0, -6, L * 1.45, wd);
+  const an = `<animate attributeName="d" values="${d1};${d2};${d1}" keyTimes="0;0.5;1" calcMode="spline" keySplines="${loop(2)}" dur="${f(dur)}s" begin="${f(-delay)}s" repeatCount="indefinite"/>`;
+  return `<path d="${d1}" fill="${b}" stroke="${K}" stroke-width="4.5" stroke-linejoin="round">${an}</path><path d="M${f(-wd * 0.35)} 2V${f(L * 0.55)}" stroke="${l}" stroke-width="3" stroke-linecap="round"/>`;
+}
+// the wall's lower edge as a band of wet paint, with drips hanging off it (it sits on the liquid mask's edge)
+function paintEdge(w, y, col, { seed = 3, wd = 20, drips = 9, len = 40 } = {}) {
+  const R = rng(seed), cols = [col, col, "purple", "teal", "magenta", "gold"];
+  let dd = "";
+  for (let i = 0; i < drips; i++) {
+    const x = 40 + ((i + 0.15 + R() * 0.7) / drips) * (w - 80);
+    dd += `<g transform="translate(${f(x)} ${f(y + wd * 0.2)})">${drip(len * (0.4 + R() * 0.6), wd * (0.45 + R() * 0.3), cols[Math.floor(R() * cols.length)], 3.2 + R() * 3, R() * 4)}</g>`;
+  }
+  return `${dd}${put(w / 2, y, tubes([waveD(w + 60, wd * 0.22, w / 260, R() * 6)], col, wd, { flow: 9 }))}`;
+}
 // a pocket of page colour, blurred at the edges, for text to sit in
 const pocket = (cx, cy, rx, ry, op = 0.92) => `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${GH}" opacity="${op}" filter="url(#soft)"/>`;
 
@@ -328,7 +366,7 @@ function ribbon(text, col, { w = 260, h = 46, size = 26 } = {}) {
 // Packs an area the way the reference boards are packed: long bands rolling across underneath,
 // curls thrown in until no more fit, then small bits (dots, rings, stars, bubbles) stuffed into the gaps.
 // `keep(x, y, r)` keeps a spot clear (for the photo, the name, a ribbon); `taken` lists [x, y, r] already used.
-function wall(w, h, { seed = 1, scale = 1, keep = () => false, taken = [], waves = 1, curls = 1, bits = 1, edge = 30 } = {}) {
+function wall(w, h, { seed = 1, scale = 1, keep = () => false, taken = [], waves = 1, curls = 1, bits = 1, edge = 30, life = 0, lifeScale = 0.45, slack = 0.9 } = {}) {
   const R = rng(seed), pick = (a) => a[Math.floor(R() * a.length)];
   const placed = taken.map(([x, y, r]) => ({ x, y, r }));
   const fits = (x, y, r, slack) => placed.every((p) => Math.hypot(p.x - x, p.y - y) > (p.r + r) * slack);
@@ -341,11 +379,21 @@ function wall(w, h, { seed = 1, scale = 1, keep = () => false, taken = [], waves
       { r: R() * 360, motions: [float((R() - 0.5) * 16, (R() - 0.5) * 16, 6 + R() * 5, R() * 5)] });
   }
 
+  // the things from Dev's life go in before the curls, so the curls fill round them
+  const nLife = Math.round(((w * h) / 90000) * life);
+  for (let t = 0, made = 0; t < nLife * 40 && made < nLife; t++) {
+    const [mk, r0, mo] = LIFE[(made + seed * 3) % LIFE.length], s = lifeScale * (0.85 + R() * 0.3) * scale, r = r0 * s;
+    const x = r + R() * (w - 2 * r), y = r * 0.8 + R() * (h - 1.6 * r);
+    if (keep(x, y, r) || !fits(x, y, r, 1.05)) continue;
+    placed.push({ x, y, r }); made++;
+    front += put(x, y, mk(), { s, r: (R() - 0.5) * 30, motions: [mo()] });
+  }
+
   const tries = Math.round(((w * h) / 400) * curls);
   for (let t = 0; t < tries; t++) {
     const rad = (15 + Math.pow(R(), 1.3) * 42) * scale, x = -edge + R() * (w + 2 * edge), y = -edge + R() * (h + 2 * edge);
     const reach = curlReach(rad);
-    if (keep(x, y, reach) || !fits(x, y, reach, 0.62)) continue;
+    if (keep(x, y, reach) || !fits(x, y, reach, slack)) continue;
     placed.push({ x, y, r: reach });
     const wd = Math.max(7, rad * (0.42 + R() * 0.16)), spinning = R() < 0.35;
     const motion = spinning ? spin(18 + R() * 26, R() < 0.5) : wiggle(10 + R() * 18, 4 + R() * 5, R() * 6);
@@ -360,17 +408,146 @@ function wall(w, h, { seed = 1, scale = 1, keep = () => false, taken = [], waves
     placed.push({ x, y, r }); made++;
     const col = pick(["gold", "magenta", "teal", "olive", "orange", "lavender", "cream", "purple"]);
     let body, motions = [];
-    if (k < 0.3) { body = dot(col, f(r)); motions = [float((R() - 0.5) * 8, (R() - 0.5) * 8, 2.4 + R() * 2, R() * 3)]; }
-    else if (k < 0.5) { body = ring(col, f(r * 0.8)); motions = [pulse(0.85, 1.15, 2 + R() * 2, R() * 3)]; }
-    else if (k < 0.62) { body = put(0, 0, star("gold", 26), { s: r / 24 }); motions = [spin(8 + R() * 8, R() < 0.5)]; }
-    else if (k < 0.74) { body = put(0, 0, puffs(pick(["teal", "lavender", "magenta"])), { s: r / 26 }); motions = [pulse(0.94, 1.06, 2.6 + R() * 2, R() * 3)]; }
-    else if (k < 0.84) { body = put(0, 0, tri(col), { s: r / 26 }); motions = [wiggle(20, 3 + R() * 2, R() * 3)]; }
-    else if (k < 0.92) { body = put(0, 0, sparkle(pick(["gold", "cream", "teal"])), { s: r / 14 }); motions = [twinkle(1.8 + R() * 2, R() * 3), spin(6 + R() * 6)]; }
-    else { body = tubes([curlD(r * 0.55, { turns: 1.4, a0: R() * 6.3 })], col, Math.max(5, r * 0.32)); motions = [spin(10 + R() * 10, R() < 0.5)]; }
-    front += put(x, y, body, { r: R() * 360, motions });
+    if (k < 0.24) { body = dot(col, f(r)); motions = [float((R() - 0.5) * 8, (R() - 0.5) * 8, 2.4 + R() * 2, R() * 3)]; }
+    else if (k < 0.38) { body = put(0, 0, star("gold", 26), { s: r / 24 }); motions = [spin(8 + R() * 8, R() < 0.5)]; }
+    else if (k < 0.54) { body = put(0, 0, sparkle(pick(["gold", "cream", "teal"])), { s: r / 14 }); motions = [twinkle(1.8 + R() * 2, R() * 3), spin(6 + R() * 6)]; }
+    else if (k < 0.72) { body = put(0, 0, note1(pick(["gold", "teal", "lavender", "magenta", "cream"])), { s: r / 24 }); motions = [float((R() - 0.5) * 10, -10, 2.4 + R() * 1.6, R() * 3)]; }
+    else if (k < 0.82) { body = put(0, 0, heart(pick(["magenta", "orange", "lavender"])), { s: r / 28 }); motions = [beat(1.3 + R(), R() * 2)]; }
+    else if (k < 0.9) { body = ring(col, f(r * 0.8)); motions = [pulse(0.85, 1.15, 2 + R() * 2, R() * 3)]; }
+    else { body = put(0, 0, tri(col), { s: r / 26 }); motions = [wiggle(20, 3 + R() * 2, R() * 3)]; }
+    front += put(x, y, body, { r: k >= 0.54 && k < 0.82 ? (R() - 0.5) * 40 : R() * 360, motions });
   }
   return { back, mid, front, placed };
 }
+
+/* ------------------------------------------------------------ life doodles */
+// Things from Dev's days, work and the rest: music, drawing, the road, the desk, security.
+// Same toon fill + thick ink as the rest of the kit, each drawn around (0, 0) and each with its own small motion.
+
+// a single eighth note and a beamed pair, with an inked outline under the coloured stroke
+function note1(col = "gold") {
+  const [b, l] = C[col];
+  return `<path d="M9 -3V-56c4 10 20 14 15 32" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9 -3V-56c4 10 20 14 15 32" fill="none" stroke="${b}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse rx="12" ry="8.5" transform="rotate(-22)" fill="${b}" stroke="${K}" stroke-width="3.5"/><ellipse cx="-4" cy="-3" rx="4" ry="2.2" transform="rotate(-22)" fill="${l}"/>`;
+}
+function note2(col = "teal") {
+  const [b, l] = C[col], stems = "M9 -3V-58M45 -11V-66";
+  return `<path d="${stems}" stroke="${K}" stroke-width="10" stroke-linecap="round"/><path d="M9 -60L45 -68V-54L9 -46Z" fill="${b}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="${stems}" stroke="${b}" stroke-width="4.5" stroke-linecap="round"/>
+    ${[[0, 0], [36, -8]].map(([x, y]) => `<g transform="translate(${x} ${y}) rotate(-22)"><ellipse rx="12" ry="8.5" fill="${b}" stroke="${K}" stroke-width="3.5"/><ellipse cx="-4" cy="-3" rx="4" ry="2.2" fill="${l}"/></g>`).join("")}`;
+}
+
+// a violin with its bow sawing across the strings
+function violin() {
+  const body = "M0 -78C22 -78 36 -70 36 -50C36 -34 24 -30 24 -18C24 -6 42 0 42 26C42 56 22 70 0 70C-22 70 -42 56 -42 26C-42 0 -24 -6 -24 -18C-24 -30 -36 -34 -36 -50C-36 -70 -22 -78 0 -78Z";
+  const strings = [-3, -1, 1, 3].map((x) => `M${x} -150L${x * 1.6} 22`).join("");
+  return `${toon([[body, C.brown[0]], ["M-7 -158H7V-36H-7Z", "#1E1830"], ["M-8 28H8L5 60H-5Z", K], ["M-16 22H16L11 12H-11Z", C.cream[0]]])}
+    <circle cy="-166" r="10" fill="${C.brown[0]}" stroke="${K}" stroke-width="4"/><path d="M0 -166m-5 0a5 5 0 1 1 5 5" fill="none" stroke="${K}" stroke-width="2.5"/>
+    <path d="M-7 -150h-10M-7 -138h-10M7 -144h10M7 -132h10" stroke="${K}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-15 -8c-7 8 7 16 0 26M15 -8c7 8 -7 16 0 26" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="${strings}" stroke="${C.grey[1]}" stroke-width="1.4"/>
+    <path d="M-28 -66q10 -8 22 -8M-34 8q2 -8 6 -12" fill="none" stroke="${C.brown[1]}" stroke-width="3.5" stroke-linecap="round"/>
+    <g transform="translate(0 4) rotate(-24)"><g>
+      <animateTransform attributeName="transform" type="translate" values="-38 0;38 0;-38 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="${loop(2)}" dur="1.6s" repeatCount="indefinite"/>
+      <path d="M-112 -6H112" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="M-112 -6H112" stroke="${C.brown[2]}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-104 2H108" stroke="${C.cream[1]}" stroke-width="2.4"/><path d="M-112 -10h16v14h-16z" fill="${K}"/></g></g>`;
+}
+
+// a backpack with a rolled mat on top
+function backpack() {
+  const body = "M-44 -50Q-44 -66 -28 -66H28Q44 -66 44 -50V58Q44 70 32 70H-32Q-44 70 -44 58Z";
+  const flap = "M-44 -46Q-44 -68 0 -68Q44 -68 44 -46V-12Q0 -2 -44 -12Z", pocketD = "M-30 14H30V52Q30 60 22 60H-22Q-30 60 -30 52Z";
+  const mat = "M-52 -96H52Q60 -96 60 -86Q60 -76 52 -76H-52Q-60 -76 -60 -86Q-60 -96 -52 -96Z";
+  return `<path d="M-30 -66C-30 -82 30 -82 30 -66" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/>
+    ${toon([[mat, C.teal[0]], [body, C.orange[0]], [flap, C.orange[2]], [pocketD, C.olive[0]], ["M-46 -10H-56V44H-46Z", C.brown[0]], ["M46 -10H56V44H46Z", C.brown[0]]])}
+    <path d="M-44 -90H44M-44 -82H44" stroke="${C.teal[2]}" stroke-width="2.5"/><circle cx="52" cy="-86" r="4" fill="${C.teal[2]}" stroke="${K}" stroke-width="2"/>
+    <path d="M-18 -10V8M18 -10V8" stroke="${K}" stroke-width="6" stroke-linecap="round"/><rect x="-25" y="2" width="14" height="10" rx="2" fill="${C.gold[0]}" stroke="${K}" stroke-width="2.5"/><rect x="11" y="2" width="14" height="10" rx="2" fill="${C.gold[0]}" stroke="${K}" stroke-width="2.5"/>
+    <path d="M-20 30H20" stroke="${C.olive[2]}" stroke-width="3" stroke-dasharray="6 5"/><path d="M-32 -40q14 -14 40 -16" fill="none" stroke="${C.orange[1]}" stroke-width="3.5" stroke-linecap="round"/>`;
+}
+
+// a spiral sketchbook with a drawing that keeps drawing itself
+function sketchbook() {
+  const draw = (d, col, w, i, len) => `<path d="${d}" fill="none" stroke="${C[col][0]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${len}" stroke-dashoffset="${len}">
+    <animate attributeName="stroke-dashoffset" values="${len};0;0;${len}" keyTimes="0;0.35;0.85;1" dur="5.5s" begin="${f(i * 0.6)}s" repeatCount="indefinite"/></path>`;
+  return `${toon([["M-52 -44H68V64H-52Z", C.purple[0]], ["M-60 -52H60V56H-60Z", C.cream[1]]], 4)}
+    ${draw("M-46 34L-20 -6L-2 18L18 -14L46 34", "teal", 4.5, 0, 150)}${draw("M18 -32m-10 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", "gold", 4, 1, 70)}${draw("M-48 44H48", "olive", 3.5, 2, 100)}
+    ${Array.from({ length: 9 }, (_, i) => `<ellipse cx="${-48 + i * 12}" cy="-52" rx="3.6" ry="8" fill="none" stroke="${C.grey[0]}" stroke-width="2.6"/>`).join("")}`;
+}
+
+// a paint palette with a brush dabbing at it
+function palette() {
+  const body = "M-62 -8C-64 -46 -10 -62 30 -54C68 -46 76 -6 56 12C42 24 22 10 14 26C6 42 24 54 2 60C-40 66 -60 30 -62 -8Z";
+  const blobs = [[-38, -16, "magenta"], [-14, -38, "gold"], [16, -40, "teal"], [44, -22, "olive"], [-40, 14, "purple"], [-14, 40, "orange"]];
+  return `${toon([[body, C.cream[0]]])}<circle cx="-14" cy="10" r="9" fill="${K}"/>
+    ${blobs.map(([x, y, c], i) => `<g transform="translate(${x} ${y})"><g>${pulse(0.9, 1.1, 1.8 + i * 0.25, i * 0.3)}<circle r="10" fill="${C[c][0]}" stroke="${K}" stroke-width="3"/><circle cx="-3" cy="-3" r="3" fill="${C[c][1]}"/></g></g>`).join("")}
+    <g transform="translate(30 6) rotate(-38)"><g>${wiggle(7, 1.4)}
+      ${toon([["M-4 0H4L5 70H-5Z", C.brown[0]], ["M-6 -12H6V0H-6Z", C.grey[0]], ["M-6 -12C-8 -28 0 -36 0 -40C0 -36 8 -28 6 -12Z", C.teal[0]]], 3)}</g></g>`;
+}
+
+// a camera whose flash goes off now and then
+function camera() {
+  const body = "M-56 -26Q-56 -34 -48 -34H-24L-16 -46H16L24 -34H48Q56 -34 56 -26V34Q56 42 48 42H-48Q-56 42 -56 34Z";
+  return `${toon([[body, C.grey[0]], ["M-56 -12H56V0H-56Z", C.brown[0]], ["M30 -42H46V-34H30Z", C.gold[0]], ["M-46 -42H-32V-34H-46Z", C.magenta[0]]])}
+    <circle cy="6" r="27" fill="${K}"/><circle cy="6" r="20" fill="${C.teal[2]}" stroke="${C.grey[2]}" stroke-width="3"/><circle cy="6" r="10" fill="${C.lavender[0]}"/><circle cx="-6" cy="0" r="4" fill="${W}"/>
+    <g transform="translate(38 -50)" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.8;0.84;0.92;1" dur="3.6s" repeatCount="indefinite"/>
+      <g transform="scale(1.4)">${sparkle("gold")}</g></g>`;
+}
+
+// a compass with a needle that swings and settles
+function compass() {
+  const ticks = Array.from({ length: 8 }, (_, i) => `<path d="M0 -26V${i % 2 ? -21 : -18}" transform="rotate(${i * 45})" stroke="${K}" stroke-width="${i % 2 ? 2 : 3.5}" stroke-linecap="round"/>`).join("");
+  return `<circle cy="-46" r="8" fill="none" stroke="${K}" stroke-width="9"/><circle cy="-46" r="8" fill="none" stroke="${C.gold[0]}" stroke-width="4"/>
+    ${toon([["<circle r=\"40\"/>", C.gold[0]], ["<circle r=\"31\"/>", C.cream[1]]])}${ticks}
+    <g><animateTransform attributeName="transform" type="rotate" values="-40;30;-18;10;-4;0;0;-40" keyTimes="0;0.15;0.3;0.42;0.52;0.6;0.9;1" dur="5s" repeatCount="indefinite"/>
+      <path d="M0 -24L7 0H-7Z" fill="${C.magenta[0]}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 24L7 0H-7Z" fill="${C.grey[0]}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/></g>
+    <circle r="4" fill="${K}"/>`;
+}
+
+// mountains with a flag on the peak and the sun bobbing behind
+function mountains() {
+  return `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="4s" repeatCount="indefinite"/><circle cx="42" cy="-40" r="17" fill="${C.gold[0]}" stroke="${K}" stroke-width="4"/><circle cx="37" cy="-45" r="5" fill="${C.gold[1]}"/></g>
+    ${toon([["M-72 40L-10 -46L52 40Z", C.purple[0]], ["M-8 40L36 -14L80 40Z", C.teal[0]], ["M-10 -46L-24 -26L-16 -29L-10 -21L-3 -29L4 -26Z", C.cream[1]], ["M36 -14L27 -2L33 -4L37 1L41 -4L46 -2Z", C.cream[1]]])}
+    <path d="M-10 -46V-78" stroke="${K}" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-10 -78L14 -72L-10 -64Z" fill="${C.magenta[0]}" stroke="${K}" stroke-width="3" stroke-linejoin="round">
+      <animate attributeName="d" values="M-10 -78L14 -72L-10 -64Z;M-10 -78L12 -68L-10 -64Z;M-10 -78L14 -72L-10 -64Z" dur="0.9s" repeatCount="indefinite"/></path>`;
+}
+
+// a work briefcase
+function briefcase() {
+  const body = "M-56 -26Q-56 -32 -50 -32H50Q56 -32 56 -26V34Q56 40 50 40H-50Q-56 40 -56 34Z";
+  return `<path d="M-18 -32V-44Q-18 -48 -14 -48H14Q18 -48 18 -44V-32" fill="none" stroke="${K}" stroke-width="10" stroke-linejoin="round"/><path d="M-18 -32V-44Q-18 -48 -14 -48H14Q18 -48 18 -44V-32" fill="none" stroke="${C.brown[2]}" stroke-width="4.5" stroke-linejoin="round"/>
+    ${toon([[body, C.brown[0]], ["M-56 -6H56V4H-56Z", C.brown[2]], ["M-9 -10H9V10H-9Z", C.gold[0]]])}
+    <path d="M-44 -22q16 -4 40 -4" fill="none" stroke="${C.brown[1]}" stroke-width="3.5" stroke-linecap="round"/>`;
+}
+
+// a shield with a padlock (cyber security) whose shackle snaps shut
+function shield() {
+  const sh = "M0 -58L46 -42V0C46 30 24 50 0 62C-24 50 -46 30 -46 0V-42Z";
+  const shackle = "M-11 -4V-16C-11 -30 11 -30 11 -16V-4";
+  return `${toon([[sh, C.teal[0]], ["M0 -44L34 -32V0C34 22 18 38 0 48C-18 38 -34 22 -34 0V-32Z", C.teal[2]]])}
+    <g><animateTransform attributeName="transform" type="translate" values="0 -8;0 -8;0 0;0 0;0 -8" keyTimes="0;0.4;0.5;0.9;1" dur="3s" repeatCount="indefinite"/>
+      <path d="${shackle}" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><path d="${shackle}" fill="none" stroke="${C.grey[0]}" stroke-width="4.5" stroke-linecap="round"/></g>
+    ${toon([["M-18 -6H18V24H-18Z", C.gold[0]]], 4)}<circle cy="5" r="4" fill="${K}"/><path d="M0 6V15" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/>`;
+}
+
+// the life doodles the walls sprinkle in: [builder, radius at scale 1, motion]
+const LIFE = [
+  [violin, 90, () => wiggle(5, 3.4)],
+  [backpack, 80, () => wiggle(4, 3)],
+  [sketchbook, 66, () => float(0, -5, 3.6)],
+  [palette, 66, () => wiggle(5, 3.2)],
+  [camera, 60, () => float(0, -5, 3.4)],
+  [compass, 52, () => float(3, -4, 3.8)],
+  [mountains, 72, () => float(0, -4, 4.4)],
+  [briefcase, 58, () => wiggle(4, 3.6)],
+  [shield, 60, () => float(0, -5, 3.2)],
+  [() => note2("teal"), 44, () => float(4, -8, 2.6)],
+  [cup, 56, () => wiggle(4, 3.4)],
+  [() => headphones("magenta"), 72, () => wiggle(5, 2.8)],
+  [laptop, 82, () => wiggle(2.5, 4.2)],
+  [plane, 46, () => float(-8, -8, 3.4)],
+];
 /* ------------------------------------------------------------------ data */
 
 async function gh(path, body) {
@@ -547,104 +724,111 @@ const inRect = (x0, y0, x1, y1) => (x, y, r = 0) => x > x0 - r * 0.45 && x < x1 
 const roundRectD = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
 
 /* ------------------------------------------------------------------ hero */
-// The whole intro in one picture: the photo and the name, buried in a packed, moving doodle wall.
-// The only words are the name.
+// The whole intro in one picture: the photo and Dev's "dev" mark (lowercase, music notes and a heart above
+// the v, like his own logo), in a doodle wall of things from his life. The only word is the name.
 {
-  const w = 1200, h = 640, px = 270, py = 320, pr = 170;
-  const word = String(config.hero.name || "Dev").toUpperCase();
+  const w = 1200, h = 660, px = 260, py = 320, pr = 165;
+  const word = String(config.hero.name || "dev").toLowerCase();
 
-  // the name, drawn with the same shaded bands as the wall (no font needed, so it looks the same everywhere)
+  // the letters, drawn with the same shaded bands as the doodles: bold, round and geometric like the logo
+  // (baseline at y = 0, x-height 150, stroke centres; no font needed)
   const GLYPHS = {
-    D: [150, ["M0 0V190", "M0 0H40C122 0 150 52 150 95S122 190 40 190H0"]],
-    E: [118, ["M0 0V190", "M0 0H118", "M0 95H96", "M0 190H118"]],
-    V: [148, ["M0 0L74 190L148 0"]],
+    d: [128, ["M64 -75m-52 0a52 52 0 1 0 104 0a52 52 0 1 0 -104 0", "M116 -232V0"]],
+    e: [116, ["M8 -75H112A52 52 0 1 0 98 -38"]],
+    v: [124, ["M0 -150L62 0L124 -150"]],
   };
-  const LCOL = ["magenta", "gold", "teal", "olive", "orange", "lavender"];
-  const gap = 70, widths = [...word].map((c) => GLYPHS[c]?.[0] ?? 120);
-  const total = widths.reduce((a, b) => a + b, 0) + gap * (word.length - 1), nameCx = 840;
-  let lx = nameCx - total / 2;
+  const sc = 1.22, gap = 58, sw = 46;
+  const widths = [...word].map((c) => GLYPHS[c]?.[0] ?? 110);
+  const total = (widths.reduce((a, b) => a + b, 0) + gap * (word.length - 1)) * sc, nameCx = 820, base = py + 112;
+  let lx = 0;
+  const xs = widths.map((lw) => { const x = lx; lx += lw + gap; return x; });
+  const drips = [];
   const letters = [...word].map((c, i) => {
-    const lw = widths[i], cx = lx + lw / 2; lx += lw + gap;
-    const col = LCOL[i % LCOL.length];
-    const g = GLYPHS[c]
-      ? `<g transform="translate(${-lw / 2} -95)">
-          <g transform="translate(10 11)" fill="none" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[c][1].map((d) => `<path d="${d}" stroke="${K}" stroke-width="53"/>`).join("")}${GLYPHS[c][1].map((d) => `<path d="${d}" stroke="${C[col][2]}" stroke-width="44"/>`).join("")}</g>
-          ${tubes(GLYPHS[c][1], col, 44, { flow: 4.5, delay: i * 1.3 })}</g>`
-      : `<text y="70" text-anchor="middle" class="d o" font-size="200" stroke-width="12" fill="${C[col][0]}">${esc(c)}</text>`;
-    return put(cx, py, g, {
-      r: [-5, 3, -3, 4][i % 4],
-      pop: 0.2 + i * 0.16,
-      motions: [`<animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 4;0 0" keyTimes="0;0.4;0.75;1" dur="3.2s" begin="${f(-i * 0.35)}s" repeatCount="indefinite" calcMode="spline" keySplines="${loop(3)}"/>`,
-        wiggle(2.5, 4.4, i * 0.8)],
-    });
+    const g = GLYPHS[c] ? `<g transform="translate(9 10)" fill="none" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[c][1].map((d) => `<path d="${d}" stroke="${K}" stroke-width="${sw + 9}"/>`).join("")}${GLYPHS[c][1].map((d) => `<path d="${d}" stroke="${C.purple[2]}" stroke-width="${sw}"/>`).join("")}</g>
+        ${tubes(GLYPHS[c][1], "cream", sw, { flow: 5, delay: i * 1.4 })}`
+      : `<text y="0" class="d o" font-size="220" stroke-width="12" fill="${C.cream[0]}">${esc(c)}</text>`;
+    return `<g transform="translate(${xs[i]} 0)"><g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 3;0 0" keyTimes="0;0.4;0.75;1" dur="3.4s" begin="${f(-i * 0.4)}s" repeatCount="indefinite" calcMode="spline" keySplines="${loop(3)}"/>
+      <g transform="scale(0)">${popIn(0.2 + i * 0.16)}${g}</g></g></g>`;
   }).join("");
+  // paint dripping off the d's stem and the v's point
+  const di = word.indexOf("d"), vi = word.indexOf("v");
+  if (di >= 0) drips.push(`<g transform="translate(${xs[di] + 116} 16)">${drip(34, 12, "cream", 4.2)}</g>`);
+  if (vi >= 0) drips.push(`<g transform="translate(${xs[vi] + 62} 16)">${drip(26, 10, "cream", 3.6, 1.5)}</g>`);
+  // the music notes and the heart above the v, as in the logo: they bob, and the heart beats
+  const vx = vi >= 0 ? xs[vi] : xs[xs.length - 1];
+  const crown = `
+    <g transform="translate(${vx - 30} -168)"><g>${float(0, -12, 2.6)}<g transform="scale(1.25)">${note2("gold")}</g></g></g>
+    <g transform="translate(${vx - 74} -208)"><g>${float(-4, -10, 3.1, 1)}<g transform="rotate(-12) scale(0.8)">${note1("teal")}</g></g></g>
+    <g transform="translate(${vx + 82} -176)"><g>${float(4, -10, 2.8, 0.6)}<g transform="rotate(10) scale(0.85)">${note1("lavender")}</g></g></g>
+    <g transform="translate(${vx + 136} -232)"><g>${beat(1.4)}<g transform="rotate(14) scale(1.25)">${heart("magenta")}</g></g></g>`;
+  const name = `<g transform="translate(${f(nameCx - total / 2)} ${base}) scale(${sc})">${drips.join("")}${letters}${crown}</g>`;
 
-  // gadgets and bits pinned around the edges; the wall packs itself around them
+  // things from his life pinned round the edges; the wall fills in lightly round them
   const objects = [
-    [1085, 102, 80, laptop(), { s: 0.85, r: 6, motions: [wiggle(2.5, 5), float(0, -6, 4.2)] }],
-    [600, 98, 52, cup(), { s: 0.7, r: -8, motions: [wiggle(4, 3.6, 1)] }],
-    [1112, 548, 70, headphones("magenta"), { s: 0.85, r: -10, motions: [wiggle(5, 2.8)] }],
-    [728, 566, 78, keyboard(), { s: 0.78, r: -6, motions: [float(0, -5, 3.6)] }],
-    [96, 580, 56, board(), { s: 0.6, r: 8, motions: [float(4, -5, 3.8, 0.5)] }],
-    [486, 572, 56, robot(), { s: 0.7, r: -6, motions: [wiggle(6, 2.4), float(0, -6, 3.2)] }],
-    [880, 92, 60, glasses(), { s: 0.8, r: 8, motions: [wiggle(5, 3.4)] }],
-    [478, 112, 30, heart("magenta"), { s: 0.9, r: -12, motions: [beat(1.4)] }],
-    [1166, 312, 42, plane(), { s: 0.75, r: -14, motions: [float(-8, -10, 3.4)] }],
-    [36, 330, 46, leaf("brown"), { s: 0.85, r: 72, motions: [wiggle(8, 3.2)] }],
-    [1162, 432, 42, leaf("gold"), { s: 0.75, r: -40, motions: [wiggle(10, 2.8, 1)] }],
-    [338, 604, 42, puffs("teal"), { s: 1.1, motions: [pulse(0.94, 1.06, 2.6)] }],
-    [966, 592, 60, zigzag(6, "cream"), { s: 0.9, r: -8, motions: [wiggle(4, 2.2)] }],
-    [468, 470, 60, pencil("teal"), { s: 0.62, r: -48, motions: [wiggle(5, 3)] }],
-    [560, 196, 26, star("gold", 26), { motions: [spin(9)] }],
-    [1156, 196, 22, star("magenta", 22), { motions: [spin(12, true)] }],
-    [268, 64, 80, snake(), { s: 0.62, motions: [float(10, 0, 5.2)] }],
-    [44, 120, 26, eye(), { motions: [float(3, 4, 5)] }],
+    [1118, 506, 66, violin(), { s: 0.62, r: 28, motions: [wiggle(4, 3.4)] }],
+    [92, 520, 56, backpack(), { s: 0.58, r: -8, motions: [wiggle(4, 3)] }],
+    [790, 70, 50, laptop(), { s: 0.56, r: 6, motions: [wiggle(2.5, 5), float(0, -6, 4.2)] }],
+    [470, 90, 44, cup(), { s: 0.62, r: -8, motions: [wiggle(4, 3.6, 1)] }],
+    [640, 76, 48, camera(), { s: 0.66, r: -10, motions: [float(0, -5, 3.4)] }],
+    [866, 524, 50, sketchbook(), { s: 0.6, r: 6, motions: [float(0, -5, 3.6)] }],
+    [548, 528, 46, palette(), { s: 0.6, r: -10, motions: [wiggle(5, 3.2)] }],
+    [706, 534, 44, shield(), { s: 0.6, r: 6, motions: [float(0, -5, 3.2)] }],
+    [1140, 74, 44, compass(), { s: 0.68, r: 10, motions: [float(3, -4, 3.8)] }],
+    [44, 110, 54, mountains(), { s: 0.62, motions: [float(0, -4, 4.4)] }],
+    [400, 536, 42, briefcase(), { s: 0.56, r: -6, motions: [wiggle(4, 3.6)] }],
+    [1166, 330, 40, plane(), { s: 0.7, r: -14, motions: [float(-8, -10, 3.4)] }],
+    [250, 64, 44, headphones("magenta"), { s: 0.58, r: -8, motions: [wiggle(5, 2.8)] }],
   ];
-  const keepPhoto = (x, y, r = 0) => Math.hypot(x - px, y - py) < pr + 18 + r * 0.35;
-  const keepName = inRect(nameCx - total / 2 - 30, py - 120, nameCx + total / 2 + 30, py + 125);
-  const W1 = wall(w, h, { seed: 41, keep: (x, y, r) => keepPhoto(x, y, r) || keepName(x, y, r), taken: objects.map(([x, y, r]) => [x, y, r]) });
+  const keepPhoto = (x, y, r = 0) => Math.hypot(x - px, y - py) < pr + 40 + r * 0.4;
+  const keepName = inRect(nameCx - total / 2 - 30, base - 300 * sc, nameCx + total / 2 + 60, base + 70);
+  const W1 = wall(w, h - 70, { seed: 41, curls: 0.34, waves: 0.4, bits: 0.42, slack: 1.0, keep: (x, y, r) => keepPhoto(x, y, r) || keepName(x, y, r), taken: objects.map(([x, y, r]) => [x, y, r]) });
   const pinned = objects.map(([x, y, , body, o]) => put(x, y, body, o)).join("");
 
-  const photo = `<circle cx="${px}" cy="${py}" r="${pr + 15}" fill="${K}"/>
+  const photo = `<g transform="translate(${px} ${py})">${[[66, 34, 12, 4.4, 0], [94, 52, 15, 3.8, 1.2], [116, 28, 11, 5, 2.4]].map(([a, L, wd, du, de]) =>
+      `<g transform="rotate(${a - 90}) translate(0 ${pr + 26}) rotate(${-(a - 90)})">${drip(L, wd, "purple", du, de)}</g>`).join("")}</g>
+    <circle cx="${px}" cy="${py}" r="${pr + 15}" fill="${K}"/>
     ${dp ? `<image href="${dp}" x="${px - pr}" y="${py - pr}" width="${pr * 2}" height="${pr * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>`
       : `<circle cx="${px}" cy="${py}" r="${pr}" fill="${C.purple[2]}"/>`}
     <g transform="translate(${px} ${py})">${tubes([circleD(pr + 5)], "purple", 15, { flow: 9 })}
       <g>${spin(30)}<circle r="${pr + 32}" fill="none" stroke="${K}" stroke-width="9" stroke-dasharray="26 18" stroke-linecap="round"/>
         <circle r="${pr + 32}" fill="none" stroke="${C.gold[0]}" stroke-width="4.5" stroke-dasharray="26 18" stroke-linecap="round"/></g>
-      <g>${spin(44, true)}${[0, 120, 240].map((a, i) => `<g transform="rotate(${a}) translate(${pr + 32} 0)">${dot(["magenta", "teal", "olive"][i], 10)}</g>`).join("")}</g></g>`;
+      <g>${spin(44, true)}${[0, 120, 240].map((a, i) => `<g transform="rotate(${a}) translate(${pr + 32} 0) rotate(${-a}) scale(0.6)">${[note1("gold"), heart("magenta"), note1("teal")][i]}</g>`).join("")}</g></g>`;
 
-  const sparks = [[372, 150, "gold"], [520, 420, "cream"], [1180, 120, "gold"], [700, 470, "teal"], [990, 180, "gold"], [180, 520, "cream"]]
+  const sparks = [[372, 150, "gold"], [500, 440, "cream"], [1180, 200, "gold"], [960, 470, "teal"], [600, 200, "gold"], [170, 520, "cream"]]
     .map(([sx, sy, col], i) => put(sx, sy, `<g opacity="0">${twinkle(2 + (i % 3) * 0.6, i * 0.5)}${sparkle(col)}</g>`, { s: 0.6 + (i % 3) * 0.2, motions: [spin(6 + i)] })).join("");
 
-  write("hero.svg", `${open(w, h, "Dev")}
-  <defs>${DEFS}${fadeMask("edge", w, h, 18)}<clipPath id="ph"><circle cx="${px}" cy="${py}" r="${pr}"/></clipPath></defs>
+  write("hero.svg", `${open(w, h, "dev")}
+  <defs>${DEFS}${liquidMask("edge", w, h, { inset: 14, seed: 41, drips: 12, len: 64 })}<clipPath id="ph"><circle cx="${px}" cy="${py}" r="${pr}"/></clipPath></defs>
   <g mask="url(#edge)">
     ${W1.back}${W1.mid}
-    ${pocket(nameCx, py, total / 2 + 120, 175)}${pocket(px, py, pr + 40, pr + 40, 0.8)}
+    ${pocket(nameCx, base - 120, total / 2 + 110, 190, 0.85)}${pocket(px, py, pr + 50, pr + 50, 0.8)}
     ${pinned}${W1.front}
   </g>
-  ${photo}${letters}${sparks}</svg>`);
+  ${paintEdge(w, h - 14 - 64, "purple", { seed: 42, wd: 20, drips: 11, len: 50 })}
+  ${photo}${name}${sparks}</svg>`);
 }
 
 /* --------------------------------------------------------- section titles */
 // a strip of packed doodles with one word on a ribbon in the middle; it doubles as the divider
 function band(file, word, col, seed, left, right) {
-  const w = 1200, h = 190, cy = 95, rw = word.length * 30 + 110;
+  const w = 1200, h = 214, cy = 92, rw = word.length * 30 + 110;
   const lx = 600 - rw / 2 - 120, rx = 600 + rw / 2 + 120;
-  const W2 = wall(w, h, {
-    seed, scale: 0.62, curls: 1.2, waves: 0.7, bits: 0.8,
+  const W2 = wall(w, h - 40, {
+    seed, scale: 0.62, curls: 0.45, waves: 0.35, bits: 0.5, life: 1.6, lifeScale: 0.62, slack: 1.0,
     keep: inRect(600 - rw / 2 - 40, cy - 46, 600 + rw / 2 + 40, cy + 46),
     taken: [[lx, cy, 52], [rx, cy, 52]],
   });
-  write(file, `${open(w, h, word)}<defs>${DEFS}${fadeMask("edge", w, h, 14)}</defs>
+  write(file, `${open(w, h, word)}<defs>${DEFS}${liquidMask("edge", w, h, { inset: 8, seed, drips: 9, len: 40, goo: false })}</defs>
     <g mask="url(#edge)">${W2.back}${W2.mid}${pocket(600, cy, rw / 2 + 100, 74)}
       ${put(lx, cy, left, { s: 0.55, pop: 0.4, motions: [wiggle(8, 2.6)] })}
       ${put(rx, cy, right, { s: 0.55, pop: 0.55, motions: [wiggle(8, 2.9, 1)] })}${W2.front}</g>
+    ${paintEdge(w, h - 48, col, { seed, wd: 13, drips: 7, len: 30 })}
     ${put(600, cy, ribbon(word, col, { w: rw, h: 54, size: 32 }), { pop: 0.1, motions: [wiggle(1.5, 3.4)] })}</svg>`);
 }
-band("t-stack.svg", "STACK", "teal", 51, put(0, 0, chip("orange"), { s: 1.3 }), keyboard());
-band("t-projects.svg", "BUILDS", "magenta", 52, laptop(), put(0, 0, robot(), { s: 0.95 }));
-band("t-stats.svg", "STATS", "olive", 53, headphones("purple"), put(0, 0, star("gold", 30), { s: 1.6 }));
+band("t-stack.svg", "STACK", "teal", 51, put(0, 0, shield(), { s: 1.1 }), keyboard());
+band("t-projects.svg", "BUILDS", "magenta", 52, laptop(), put(0, 0, sketchbook(), { s: 1.05 }));
+band("t-stats.svg", "STATS", "olive", 53, put(0, 0, compass(), { s: 1.25 }), put(0, 0, backpack(), { s: 0.9 }));
 
 /* ----------------------------------------------------------------- stack */
 // every tool as a sticker, drifting in three rows; each sticker its own ink, slightly tilted like it was slapped on
@@ -768,7 +952,7 @@ function wrap(text, max) {
   return [...lines, line.trim()].filter(Boolean);
 }
 const PW = 590, PH = 260;
-const CORNER = [laptop, () => headphones("teal"), () => put(0, 0, robot(), { s: 1.1 }), cup, board, keyboard];
+const CORNER = [laptop, () => headphones("teal"), () => put(0, 0, robot(), { s: 1.1 }), cup, shield, sketchbook];
 const picked = repos.filter((r) => !config.projects.hide.includes(r.name) && !r.isArchived).slice(0, config.projects.max);
 // a sticker card on page colour, framed by a shaded band in its ink, with a curl spilling over one corner
 const card = (id, col, i, inner) => `<defs>${DEFS}<clipPath id="clip-${id}"><rect x="8" y="8" width="${PW - 26}" height="${PH - 26}" rx="22"/></clipPath></defs>
@@ -859,16 +1043,17 @@ if (soon) {
       <text x="600" y="${cy}" text-anchor="middle" class="u" font-size="60" fill="${C[col][0]}" stroke="${K}" stroke-width="10" stroke-linejoin="round" paint-order="stroke">${esc(text)}</text>
       <text x="600" y="${cy + 46}" text-anchor="middle" class="m" font-size="15" letter-spacing="4" fill="${C[col][1]}">${esc(label)}</text></g>`;
   }).join("");
-  const taken = [[1080, 70, 52], [150, 255, 80], [1100, 250, 40], [110, 70, 26]];
-  const W3 = wall(w, h, { seed: 61, scale: 0.85, keep: inRect(300, cy - 85, 900, cy + 70), taken });
+  const taken = [[1080, 80, 60], [150, 215, 76], [1100, 215, 40], [110, 74, 50]];
+  const W3 = wall(w, h - 56, { seed: 61, scale: 0.85, curls: 0.35, waves: 0.4, bits: 0.5, life: 1.2, lifeScale: 0.55, slack: 1.0, keep: inRect(300, cy - 85, 900, cy + 70), taken });
   write("footer.svg", `${open(w, h, "See you again: " + config.outro.map((o) => o[0]).join(" · "))}
-  <defs>${DEFS}${fadeMask("edge", w, h, 16)}</defs>
+  <defs>${DEFS}${liquidMask("edge", w, h, { inset: 12, seed: 61, drips: 11, len: 50 })}</defs>
   <g mask="url(#edge)">${W3.back}${W3.mid}${pocket(600, cy - 10, 400, 110)}
-    ${put(1080, 70, cup(), { s: 0.62, r: 10, motions: [wiggle(5, 3)] })}
-    ${put(150, 255, snake(), { s: 0.66, motions: [float(14, 0, 4.4)] })}
-    ${put(1100, 250, heart("magenta"), { s: 1.1, motions: [beat(1.4)] })}
-    ${put(110, 70, star("gold", 24), { motions: [spin(10)] })}
+    ${put(1080, 80, violin(), { s: 0.5, r: 30, motions: [wiggle(4, 3.4)] })}
+    ${put(150, 215, snake(), { s: 0.6, motions: [float(14, 0, 4.4)] })}
+    ${put(1100, 215, heart("magenta"), { s: 1.1, motions: [beat(1.4)] })}
+    ${put(110, 74, mountains(), { s: 0.62, motions: [float(0, -4, 4.4)] })}
     ${W3.front}</g>
+  ${paintEdge(w, h - 12 - 50, "teal", { seed: 62, wd: 16, drips: 10, len: 38 })}
   ${phrases}</svg>`);
 }
 /* ------------------------------------------------------- README projects */
