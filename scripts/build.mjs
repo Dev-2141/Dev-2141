@@ -724,7 +724,7 @@ const roundRectD = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y}
 
 /* ------------------------------------------------------------------ hero */
 // The intro is Dev's own logo, exactly as he drew it (the word, the notes and the heart, traced into paths),
-// made of clear glass like Apple's: the doodle wall behind shows through it frosted and brightened, with a
+// made of clear glass like Apple's: the doodle wall behind shows through it sharp and slightly magnified, with a
 // bright rim, a soft lit top and a shine that sweeps across. The notes bob and the heart rocks.
 {
   const w = 1200, h = 660, sc = 1.16;
@@ -748,30 +748,31 @@ const roundRectD = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y}
     return `<g>${motion(k, cx, cy)}
       <clipPath id="g${i}"><path d="${d}" fill-rule="evenodd"/></clipPath>
       <g clip-path="url(#g${i})">
-        <rect x="${x - 4}" y="${y - 4}" width="${pw + 8}" height="${ph + 8}" fill="${tint[k]}" opacity="${k === "heart" ? 0.34 : 0.2}"/>
+        <rect x="${x - 4}" y="${y - 4}" width="${pw + 8}" height="${ph + 8}" fill="${tint[k]}" opacity="${k === "heart" ? 0.12 : 0.04}"/>
         <rect x="${x - 4}" y="${y - 4}" width="${pw + 8}" height="${ph + 8}" fill="url(#gTop)"/>
-        <path d="${d}" fill="none" stroke="${W}" stroke-opacity=".5" stroke-width="16" filter="url(#gIn)"/>
+        <path d="${d}" fill="none" stroke="${K}" stroke-opacity=".35" stroke-width="12" filter="url(#gIn)" transform="translate(3 4)"/><path d="${d}" fill="none" stroke="${W}" stroke-opacity=".38" stroke-width="10" filter="url(#gIn)" transform="translate(-2 -2)"/>
         ${k === "heart" ? `<path d="${d}" fill="${C.magenta[0]}" opacity="0"><animate attributeName="opacity" values="0;.45;0;.3;0;0" keyTimes="0;0.12;0.24;0.36;0.5;1" dur="1.4s" repeatCount="indefinite"/></path>` : ""}
       </g>
-      <path d="${d}" fill="none" stroke="url(#gRim)" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" stroke="url(#gRim)" stroke-width="4" stroke-linejoin="round"/>
     </g>`;
   }).join("");
   // the sweeping shine, clipped to the whole mark
   const sheen = `<g clip-path="url(#gAll)"><rect x="${bx - 300}" y="${by - 100}" width="120" height="${bh + 200}" fill="url(#gSheen)" transform="rotate(18 ${bx} ${by})">
       <animateTransform attributeName="transform" type="translate" values="0 0;${bw + 600} 0;${bw + 600} 0" keyTimes="0;0.45;1" dur="5.5s" repeatCount="indefinite" additive="sum"/></rect></g>`;
   const logo = `<g transform="translate(${Tx} ${Ty}) scale(${sc})">
-    <g opacity=".55" filter="url(#gShadow)" transform="translate(4 12)">${parts.map(({ d }) => `<path d="${d}" fill="#000" fill-rule="evenodd"/>`).join("")}</g>
-    <g clip-path="url(#gAll)"><use href="#art" transform="scale(${f(1000 / sc) / 1000}) translate(${-Tx} ${-Ty})" filter="url(#frost)"/></g>
+    <g opacity=".3" filter="url(#gShadow)" transform="translate(4 12)">${parts.map(({ d }) => `<path d="${d}" fill="#000" fill-rule="evenodd"/>`).join("")}</g>
+    <g>${parts.map(({ k, d, bbox: [x, y, pw, ph] }) => `<path d="${d}" fill="none" stroke="${K}" stroke-opacity=".75" stroke-width="13" stroke-linejoin="round">${motion(k, f(x + pw / 2), f(y + ph / 2))}</path>`).join("")}</g>
+    <g clip-path="url(#gAll)"><use href="#art" transform="translate(${f(bx + bw / 2)} ${f(by + bh / 2)}) scale(1.07) translate(${f(-(bx + bw / 2))} ${f(-(by + bh / 2))}) scale(${f(1000 / sc) / 1000}) translate(${-Tx} ${-Ty})" filter="url(#frost)"/></g>
     ${glass}${sheen}</g>`;
   const glassDefs = `
     <clipPath id="gAll">${clipPaths}</clipPath>
-    <filter id="frost" filterUnits="userSpaceOnUse" x="${f(Tx + (bx - 40) * sc)}" y="${f(Ty + (by - 40) * sc)}" width="${f((bw + 80) * sc)}" height="${f((bh + 80) * sc)}" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation="9"/><feColorMatrix type="saturate" values="1.7"/>
-      <feComponentTransfer><feFuncR type="linear" slope="1.35" intercept=".07"/><feFuncG type="linear" slope="1.35" intercept=".07"/><feFuncB type="linear" slope="1.35" intercept=".09"/></feComponentTransfer></filter>
+    <filter id="frost" filterUnits="userSpaceOnUse" x="${f(Tx + (bx - 120) * sc)}" y="${f(Ty + (by - 120) * sc)}" width="${f((bw + 240) * sc)}" height="${f((bh + 240) * sc)}" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="0.7"/><feColorMatrix type="saturate" values="1.2"/>
+      <feComponentTransfer><feFuncR type="linear" slope="1.12" intercept=".03"/><feFuncG type="linear" slope="1.12" intercept=".03"/><feFuncB type="linear" slope="1.12" intercept=".05"/></feComponentTransfer></filter>
     <filter id="gIn" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
     <filter id="gShadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
-    <linearGradient id="gTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${W}" stop-opacity=".42"/><stop offset=".45" stop-color="${W}" stop-opacity=".08"/><stop offset="1" stop-color="${W}" stop-opacity=".02"/></linearGradient>
-    <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${W}" stop-opacity=".95"/><stop offset=".4" stop-color="${W}" stop-opacity=".35"/><stop offset=".7" stop-color="${W}" stop-opacity=".2"/><stop offset="1" stop-color="${W}" stop-opacity=".7"/></linearGradient>
+    <linearGradient id="gTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${W}" stop-opacity=".2"/><stop offset=".35" stop-color="${W}" stop-opacity="0"/><stop offset="1" stop-color="${W}" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${W}"/><stop offset=".4" stop-color="${W}" stop-opacity=".6"/><stop offset=".7" stop-color="${W}" stop-opacity=".45"/><stop offset="1" stop-color="${W}" stop-opacity=".9"/></linearGradient>
     <linearGradient id="gSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${W}" stop-opacity="0"/><stop offset=".5" stop-color="${W}" stop-opacity=".45"/><stop offset="1" stop-color="${W}" stop-opacity="0"/></linearGradient>`;
 
   // things from his life round the edges; the wall fills in lightly round them and runs behind the glass
