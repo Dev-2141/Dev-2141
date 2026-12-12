@@ -4,25 +4,39 @@
 .s{font-family:'DM Sans','Segoe UI',sans-serif;font-weight:700}
 .u{font-family:'Arial Black','Nirmala UI','Noto Sans','Noto Sans Devanagari','Noto Sans Malayalam','Noto Sans Tamil','Noto Sans Kannada','Noto Sans Telugu','Noto Sans Bengali','Yu Gothic UI','Hiragino Sans','Malgun Gothic','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;font-weight:900}
 </style>
-<defs><filter id="goo-p0" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" result="n"></feTurbulence><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/>
-<feDisplacementMap in="b" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G" result="d"/>
-<feColorMatrix in="d" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11"/>
+<defs><filter id="toon" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feOffset in="SourceAlpha" dx="-6" dy="-6" result="a"/><feComposite in="SourceAlpha" in2="a" operator="out" result="rs"/>
+<feFlood flood-color="#1A0B2E" flood-opacity=".42"/><feComposite in2="rs" operator="in" result="sh"/>
+<feOffset in="SourceAlpha" dx="4" dy="4" result="b"/><feComposite in="SourceAlpha" in2="b" operator="out" result="rl"/>
+<feGaussianBlur in="rl" stdDeviation="1.2" result="rlb"/>
+<feFlood flood-color="#FFFFFF" flood-opacity=".5"/><feComposite in2="rlb" operator="in" result="hl"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/><feMergeNode in="hl"/></feMerge>
 </filter>
-<filter id="wob-p0" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/>
-</filter><clipPath id="clip-p0"><rect width="590" height="260" rx="26"/></clipPath></defs>
-<g clip-path="url(#clip-p0)">
-<rect width="590" height="260" fill="#0A0A0A"/><rect x="1" y="1" width="588" height="258" rx="25" fill="none" stroke="#232323" stroke-width="2"/>
-<g fill="#FFE600" filter="url(#goo-p0)"><path d="M470.9 22.6C466.3 -5.3 489.2 -42.5 506.2 -66C523.2 -89.4 546.9 -110.2 572.7 -117.9C598.6 -125.7 633.5 -124.6 661.1 -112.5C688.8 -100.3 729.5 -73.9 738.9 -45.1C748.3 -16.3 736.7 38.4 717.6 60.2C698.5 81.9 654.8 78.5 624.1 85.4C593.4 92.3 559.1 111.8 533.6 101.4C508 90.9 475.5 50.5 470.9 22.6Z" ><animate attributeName="d" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.3;0.5;0.8;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M470.9 22.6C466.3 -5.3 489.2 -42.5 506.2 -66C523.2 -89.4 546.9 -110.2 572.7 -117.9C598.6 -125.7 633.5 -124.6 661.1 -112.5C688.8 -100.3 729.5 -73.9 738.9 -45.1C748.3 -16.3 736.7 38.4 717.6 60.2C698.5 81.9 654.8 78.5 624.1 85.4C593.4 92.3 559.1 111.8 533.6 101.4C508 90.9 475.5 50.5 470.9 22.6Z;M478.2 20.8C469.2 -10.6 462.7 -55.4 477.3 -83.2C491.9 -111 533.2 -138.4 565.6 -146.2C598 -154.1 648.4 -148.6 671.8 -130.4C695.2 -112.1 704.2 -65.1 706.1 -36.8C707.9 -8.5 696.2 17.1 683.1 39.6C670 62.1 652.6 87.2 627.3 98.1C602 109 556.2 117.9 531.4 105C506.5 92.1 487.2 52.1 478.2 20.8Z;M503 14.5C494.4 -11.3 482 -51.8 493.7 -73.4C505.5 -95 545.5 -108.5 573.5 -115C601.4 -121.6 636 -125 661.3 -112.8C686.7 -100.6 720.9 -67.6 725.5 -41.7C730 -15.8 704 15.6 688.6 42.9C673.2 70.1 657.1 115.4 633.3 121.8C609.5 128.1 567.3 99 545.6 81.1C523.9 63.3 511.7 40.3 503 14.5Z;M466.9 23.6C462.8 -1.7 497.2 -37.7 515 -60.7C532.8 -83.8 548.6 -105.1 573.6 -114.7C598.5 -124.2 637.1 -129.7 664.5 -118.1C691.9 -106.5 734.5 -71.3 738 -44.9C741.4 -18.4 702.2 12.1 685 40.7C667.8 69.3 658.8 118.3 634.5 126.7C610.3 135.1 567.6 108.3 539.7 91.1C511.7 74 471 48.9 466.9 23.6Z;M470.9 22.6C466.3 -5.3 489.2 -42.5 506.2 -66C523.2 -89.4 546.9 -110.2 572.7 -117.9C598.6 -125.7 633.5 -124.6 661.1 -112.5C688.8 -100.3 729.5 -73.9 738.9 -45.1C748.3 -16.3 736.7 38.4 717.6 60.2C698.5 81.9 654.8 78.5 624.1 85.4C593.4 92.3 559.1 111.8 533.6 101.4C508 90.9 475.5 50.5 470.9 22.6Z"/></path><circle cx="440" cy="40" r="14">
-<animate attributeName="cx" values="440;420;440" dur="6s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
-<animate attributeName="cy" values="40;56;40" dur="6s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></circle><circle cx="530" cy="100" r="10">
-<animate attributeName="cy" values="100;106;300" keyTimes="0;0.35;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.55 0 1 1" dur="4s" begin="0s" repeatCount="indefinite"/>
-<animate attributeName="r" values="6;10;7.5" keyTimes="0;0.35;1" dur="4s" begin="0s" repeatCount="indefinite"/></circle></g>
-<text x="560" y="62" text-anchor="end" class="d" font-size="34" fill="#0A0A0A">01</text>
-<text x="30" y="58" class="m" font-size="13" letter-spacing="2.5" fill="#FFE600">★ 0 · PUSHED 12 NOV</text>
-<text x="30" y="100" class="d" font-size="32" fill="#FFFFFF">scroll-hero-frame</text>
-<text x="30" y="136" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".78">A scroll-scrubbed, frame-by-frame cinematic hero</text><text x="30" y="158" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".78">section — live on GitHub Pages.</text>
-<rect x="30" y="200" width="101.60000000000001" height="30" rx="15" fill="none" stroke="#FFE600" stroke-width="1.5"/><text x="80.80000000000001" y="220" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">Animation</text><rect x="139.60000000000002" y="200" width="51.2" height="30" rx="15" fill="none" stroke="#FFE600" stroke-width="1.5"/><text x="165.20000000000002" y="220" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">Web</text><rect x="198.8" y="200" width="110" height="30" rx="15" fill="#FFE600" stroke="#FFE600" stroke-width="1.5"/><text x="253.8" y="220" text-anchor="middle" class="m" font-size="13" fill="#0A0A0A">JavaScript</text>
-<text x="560" y="222" text-anchor="end" class="d" font-size="24" fill="#FFE600">↗</text>
-</g></svg>
+<filter id="boil" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="1" result="n">
+<animate attributeName="seed" values="1;2;3;4" dur="0.6s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#4A4060" fill-opacity=".55"/></pattern><clipPath id="clip-p1"><rect x="2" y="2" width="576" height="246" rx="24"/></clipPath></defs>
+<rect x="12" y="12" width="576" height="246" rx="24" fill="#8E5CC4" stroke="#0A0810" stroke-width="4"/>
+<rect x="2" y="2" width="576" height="246" rx="24" fill="#1A1524"/>
+<g clip-path="url(#clip-p1)"><rect x="2" y="2" width="576" height="246" fill="url(#dots)"/>
+<g transform="translate(498 64) rotate(8) scale(0.62)"><g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.18;0.94;1" keyTimes="0;0.55;0.8;1" dur="0.7s" begin="0.2s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.3 1;0.45 0 0.55 1;0.45 0 0.55 1"/><g><animateTransform attributeName="transform" type="rotate" values="-5;5;-5" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="2.9s" begin="-0.4s" repeatCount="indefinite"/><path d="M-18.4 -69.8A27 27 0 0 0 -18.4 -30.2" fill="none" stroke="#9BC53D" stroke-width="5" stroke-linecap="round" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="0.3s" repeatCount="indefinite"/></path><path d="M18.4 -69.8A27 27 0 0 1 18.4 -30.2" fill="none" stroke="#9BC53D" stroke-width="5" stroke-linecap="round" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="0.3s" repeatCount="indefinite"/></path><path d="M-27.3 -79.3A40 40 0 0 0 -27.3 -20.7" fill="none" stroke="#3FC0C4" stroke-width="5" stroke-linecap="round" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="0.6s" repeatCount="indefinite"/></path><path d="M27.3 -79.3A40 40 0 0 1 27.3 -20.7" fill="none" stroke="#3FC0C4" stroke-width="5" stroke-linecap="round" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="0.6s" repeatCount="indefinite"/></path><path d="M-36.1 -88.8A53 53 0 0 0 -36.1 -11.2" fill="none" stroke="#E8649E" stroke-width="5" stroke-linecap="round" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="0.9s" repeatCount="indefinite"/></path><path d="M36.1 -88.8A53 53 0 0 1 36.1 -11.2" fill="none" stroke="#E8649E" stroke-width="5" stroke-linecap="round" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="0.9s" repeatCount="indefinite"/></path><g filter="url(#toon)"><path d="M-4 -40L4 -40L26 60L-26 60Z" fill="#C9C6D6"/></g><g fill="none" stroke="#0A0810" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-4 -40L4 -40L26 60L-26 60Z"/></g><path d="M-6 -20L12 0L-14 20L18 40M6 -20L-12 0L14 20L-18 40" fill="none" stroke="#0A0810" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cy="-50" r="11" fill="#E8649E" stroke="#0A0810" stroke-width="4"/><circle cx="-3.5" cy="-53.5" r="3.5" fill="#F8A6CA"/></g></g></g>
+<g transform="translate(550 160)"><g><animateTransform attributeName="transform" type="translate" values="0 0;-5 6;0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="2.6s" begin="0s" repeatCount="indefinite"/><circle r="7" fill="#F3962B" stroke="#0A0810" stroke-width="3.5"/><circle cx="-2.4" cy="-2.4" r="2.1" fill="#FFC670"/></g></g>
+<text x="28" y="56" class="d" font-size="18" fill="#8E5CC4">02</text>
+<text x="64" y="55" class="m" font-size="13" letter-spacing="2" fill="#A59DB8">★ 1 · 12 NOV</text>
+<text x="28" y="100" class="d" font-size="30" fill="#FFFFFF" stroke="#0A0810" stroke-width="6" stroke-linejoin="round" paint-order="stroke">scroll-hero-frame</text>
+<text x="28" y="136" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".8">A scroll-scrubbed, frame-by-frame</text><text x="28" y="158" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".8">cinematic hero section — live on…</text>
+<rect x="28" y="190" width="110" height="30" rx="15" fill="#8E5CC4" stroke="#0A0810" stroke-width="2.5"/><text x="83" y="210" text-anchor="middle" class="m" font-size="13" fill="#0A0810">JavaScript</text><rect x="146" y="190" width="101.60000000000001" height="30" rx="15" fill="#2A2238" stroke="#0A0810" stroke-width="2.5"/><text x="196.8" y="210" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">Animation</text><rect x="255.60000000000002" y="190" width="51.2" height="30" rx="15" fill="#2A2238" stroke="#0A0810" stroke-width="2.5"/><text x="281.20000000000005" y="210" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">Web</text>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;5 -5;0 0" dur="1.6s" begin="0.3s" repeatCount="indefinite"/>
+<text x="550" y="216" text-anchor="end" class="d" font-size="28" fill="#8E5CC4" stroke="#0A0810" stroke-width="5" paint-order="stroke">↗</text></g></g>
+<rect x="2" y="2" width="576" height="246" rx="24" fill="none" stroke="#0A0810" stroke-width="4"/>
+<rect x="6" y="6" width="568" height="238" rx="21" fill="none" stroke="#8E5CC4" stroke-width="2.5" stroke-opacity=".9"/>
+</svg>

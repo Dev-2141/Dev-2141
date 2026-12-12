@@ -4,25 +4,36 @@
 .s{font-family:'DM Sans','Segoe UI',sans-serif;font-weight:700}
 .u{font-family:'Arial Black','Nirmala UI','Noto Sans','Noto Sans Devanagari','Noto Sans Malayalam','Noto Sans Tamil','Noto Sans Kannada','Noto Sans Telugu','Noto Sans Bengali','Yu Gothic UI','Hiragino Sans','Malgun Gothic','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;font-weight:900}
 </style>
-<defs><filter id="goo-p2" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" result="n"></feTurbulence><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/>
-<feDisplacementMap in="b" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G" result="d"/>
-<feColorMatrix in="d" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11"/>
+<defs><filter id="toon" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feOffset in="SourceAlpha" dx="-6" dy="-6" result="a"/><feComposite in="SourceAlpha" in2="a" operator="out" result="rs"/>
+<feFlood flood-color="#1A0B2E" flood-opacity=".42"/><feComposite in2="rs" operator="in" result="sh"/>
+<feOffset in="SourceAlpha" dx="4" dy="4" result="b"/><feComposite in="SourceAlpha" in2="b" operator="out" result="rl"/>
+<feGaussianBlur in="rl" stdDeviation="1.2" result="rlb"/>
+<feFlood flood-color="#FFFFFF" flood-opacity=".5"/><feComposite in2="rlb" operator="in" result="hl"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/><feMergeNode in="hl"/></feMerge>
 </filter>
-<filter id="wob-p2" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/>
-</filter><clipPath id="clip-p2"><rect width="590" height="260" rx="26"/></clipPath></defs>
-<g clip-path="url(#clip-p2)">
-<rect width="590" height="260" fill="#0A0A0A"/><rect x="1" y="1" width="588" height="258" rx="25" fill="none" stroke="#232323" stroke-width="2"/>
-<g fill="#FFE600" filter="url(#goo-p2)"><path d="M579.7 94.1C552.4 84.4 528.7 68.6 514.3 47.8C499.8 27 488.2 -7.1 493 -30.8C497.8 -54.5 522.1 -81.6 543.1 -94.4C564.1 -107.2 594 -111.2 619 -107.5C643.9 -103.9 673.7 -93.1 692.8 -72.6C711.9 -52 735.8 -13.8 733.3 15.9C730.9 45.7 703.7 92.9 678.1 105.9C652.5 118.9 607.1 103.7 579.7 94.1Z" ><animate attributeName="d" dur="12s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.3;0.5;0.8;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M579.7 94.1C552.4 84.4 528.7 68.6 514.3 47.8C499.8 27 488.2 -7.1 493 -30.8C497.8 -54.5 522.1 -81.6 543.1 -94.4C564.1 -107.2 594 -111.2 619 -107.5C643.9 -103.9 673.7 -93.1 692.8 -72.6C711.9 -52 735.8 -13.8 733.3 15.9C730.9 45.7 703.7 92.9 678.1 105.9C652.5 118.9 607.1 103.7 579.7 94.1Z;M574.1 123.2C547.5 117.2 523.2 78.6 507.4 52.4C491.5 26.3 473.4 -8.5 478.9 -33.6C484.5 -58.7 517.2 -85.8 540.5 -98.2C563.9 -110.6 591.5 -110.7 619.1 -107.9C646.7 -105.2 692.7 -101.2 706.2 -81.6C719.7 -62 706.8 -18.9 700.2 9.5C693.5 37.9 687.6 69.8 666.6 88.7C645.5 107.7 600.6 129.3 574.1 123.2Z;M577.2 107C547.4 101.8 508.4 86.7 491.4 63.2C474.5 39.6 468.4 -5.9 475.6 -34.2C482.8 -62.5 510.8 -93.6 534.8 -106.7C558.9 -119.7 591.7 -116.9 619.9 -112.4C648.1 -108 690 -100.6 704.1 -80.2C718.1 -59.7 709.9 -18.9 704.3 10.3C698.7 39.5 691.8 78.6 670.6 94.8C649.4 110.9 607.1 112.3 577.2 107Z;M581.6 84.7C557.3 80.3 526.4 68.3 512.2 49.2C498.1 30 494.5 -1.8 496.6 -30.1C498.8 -58.4 503.7 -101.5 525.4 -120.7C547 -139.9 594.3 -150.5 626.3 -145.2C658.3 -140 703.4 -115.3 717.4 -89.2C731.4 -63.1 720.3 -16 710.3 11.5C700.4 38.9 679.1 63.4 657.7 75.6C636.2 87.8 605.8 89 581.6 84.7Z;M579.7 94.1C552.4 84.4 528.7 68.6 514.3 47.8C499.8 27 488.2 -7.1 493 -30.8C497.8 -54.5 522.1 -81.6 543.1 -94.4C564.1 -107.2 594 -111.2 619 -107.5C643.9 -103.9 673.7 -93.1 692.8 -72.6C711.9 -52 735.8 -13.8 733.3 15.9C730.9 45.7 703.7 92.9 678.1 105.9C652.5 118.9 607.1 103.7 579.7 94.1Z"/></path><circle cx="440" cy="40" r="14">
-<animate attributeName="cx" values="440;420;440" dur="6s" begin="1s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
-<animate attributeName="cy" values="40;56;40" dur="6s" begin="1s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></circle><circle cx="530" cy="100" r="10">
-<animate attributeName="cy" values="100;106;300" keyTimes="0;0.35;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.55 0 1 1" dur="4.6s" begin="1.4s" repeatCount="indefinite"/>
-<animate attributeName="r" values="6;10;7.5" keyTimes="0;0.35;1" dur="4.6s" begin="1.4s" repeatCount="indefinite"/></circle></g>
-<text x="560" y="62" text-anchor="end" class="d" font-size="34" fill="#0A0A0A">03</text>
-<text x="30" y="58" class="m" font-size="13" letter-spacing="2.5" fill="#FFE600">★ 0 · PUSHED 22 OCT</text>
-<text x="30" y="100" class="d" font-size="32" fill="#FFFFFF">THE-DAY</text>
-<text x="30" y="136" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".78">A full-screen living poster that doubles as an app</text><text x="30" y="158" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".78">home screen, for Windows and Android from one</text><text x="30" y="180" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".78">codebase.</text>
-<rect x="30" y="200" width="84.80000000000001" height="30" rx="15" fill="none" stroke="#FFE600" stroke-width="1.5"/><text x="72.4" y="220" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">Desktop</text><rect x="122.80000000000001" y="200" width="84.80000000000001" height="30" rx="15" fill="none" stroke="#FFE600" stroke-width="1.5"/><text x="165.20000000000002" y="220" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">Android</text><rect x="215.60000000000002" y="200" width="110" height="30" rx="15" fill="#FFE600" stroke="#FFE600" stroke-width="1.5"/><text x="270.6" y="220" text-anchor="middle" class="m" font-size="13" fill="#0A0A0A">TypeScript</text>
-<text x="560" y="222" text-anchor="end" class="d" font-size="24" fill="#FFE600">↗</text>
-</g></svg>
+<filter id="boil" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="1" result="n">
+<animate attributeName="seed" values="1;2;3;4" dur="0.6s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#4A4060" fill-opacity=".55"/></pattern><clipPath id="clip-p3"><rect x="2" y="2" width="576" height="246" rx="24"/></clipPath></defs>
+<rect x="12" y="12" width="576" height="246" rx="24" fill="#F3962B" stroke="#0A0810" stroke-width="4"/>
+<rect x="2" y="2" width="576" height="246" rx="24" fill="#1A1524"/>
+<g clip-path="url(#clip-p3)"><rect x="2" y="2" width="576" height="246" fill="url(#dots)"/>
+<g transform="translate(498 64) rotate(8) scale(0.62)"><g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.18;0.94;1" keyTimes="0;0.55;0.8;1" dur="0.7s" begin="0.2s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.3 1;0.45 0 0.55 1;0.45 0 0.55 1"/><g><animateTransform attributeName="transform" type="rotate" values="-5;5;-5" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="3.5s" begin="-1.2s" repeatCount="indefinite"/><path d="M-12 -64c-7 -8 7 -14 0 -22s7 -14 0 -22" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="10 60" opacity=".8">
+<animate attributeName="stroke-dashoffset" values="0;-70" dur="2.4s" begin="0s" repeatCount="indefinite"/></path><path d="M2 -64c-7 -8 7 -14 0 -22s7 -14 0 -22" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="10 60" opacity=".8">
+<animate attributeName="stroke-dashoffset" values="0;-70" dur="2.4s" begin="-0.8s" repeatCount="indefinite"/></path><path d="M16 -64c-7 -8 7 -14 0 -22s7 -14 0 -22" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="10 60" opacity=".8">
+<animate attributeName="stroke-dashoffset" values="0;-70" dur="2.4s" begin="-1.6s" repeatCount="indefinite"/></path><g filter="url(#toon)"><path d="M-28 -30L28 -30L21 46Q0 53 -21 46Z" fill="#C98C4E"/><path d="M-25 -4L25 -4L22 22L-22 22Z" fill="#F1D7A0"/><path d="M-35 -44L35 -44L32 -29L-32 -29Z" fill="#C9C6D6"/><path d="M-25 -56L25 -56L30 -44L-30 -44Z" fill="#F4F3F8"/></g><g fill="none" stroke="#0A0810" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-28 -30L28 -30L21 46Q0 53 -21 46Z"/><path d="M-25 -4L25 -4L22 22L-22 22Z"/><path d="M-35 -44L35 -44L32 -29L-32 -29Z"/><path d="M-25 -56L25 -56L30 -44L-30 -44Z"/></g>
+<circle cy="9" r="7" fill="#F3962B" stroke="#0A0810" stroke-width="3"/></g></g></g>
+<g transform="translate(550 160)"><g><animateTransform attributeName="transform" type="translate" values="0 0;-5 6;0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="3s" begin="0s" repeatCount="indefinite"/><circle r="7" fill="#F1D7A0" stroke="#0A0810" stroke-width="3.5"/><circle cx="-2.4" cy="-2.4" r="2.1" fill="#FFF3D4"/></g></g>
+<text x="28" y="56" class="d" font-size="18" fill="#F3962B">04</text>
+<text x="64" y="55" class="m" font-size="13" letter-spacing="2" fill="#A59DB8">★ 1 · 22 OCT</text>
+<text x="28" y="100" class="d" font-size="30" fill="#FFFFFF" stroke="#0A0810" stroke-width="6" stroke-linejoin="round" paint-order="stroke">THE-DAY</text>
+<text x="28" y="136" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".8">A full-screen living poster that doubles</text><text x="28" y="158" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".8">as an app home screen, for Windows…</text>
+<rect x="28" y="190" width="110" height="30" rx="15" fill="#F3962B" stroke="#0A0810" stroke-width="2.5"/><text x="83" y="210" text-anchor="middle" class="m" font-size="13" fill="#0A0810">TypeScript</text><rect x="146" y="190" width="84.80000000000001" height="30" rx="15" fill="#2A2238" stroke="#0A0810" stroke-width="2.5"/><text x="188.4" y="210" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">Desktop</text><rect x="238.8" y="190" width="84.80000000000001" height="30" rx="15" fill="#2A2238" stroke="#0A0810" stroke-width="2.5"/><text x="281.20000000000005" y="210" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">Android</text>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;5 -5;0 0" dur="1.6s" begin="0.9s" repeatCount="indefinite"/>
+<text x="550" y="216" text-anchor="end" class="d" font-size="28" fill="#F3962B" stroke="#0A0810" stroke-width="5" paint-order="stroke">↗</text></g></g>
+<rect x="2" y="2" width="576" height="246" rx="24" fill="none" stroke="#0A0810" stroke-width="4"/>
+<rect x="6" y="6" width="568" height="238" rx="21" fill="none" stroke="#F3962B" stroke-width="2.5" stroke-opacity=".9"/>
+</svg>

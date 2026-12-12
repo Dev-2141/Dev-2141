@@ -4,25 +4,35 @@
 .s{font-family:'DM Sans','Segoe UI',sans-serif;font-weight:700}
 .u{font-family:'Arial Black','Nirmala UI','Noto Sans','Noto Sans Devanagari','Noto Sans Malayalam','Noto Sans Tamil','Noto Sans Kannada','Noto Sans Telugu','Noto Sans Bengali','Yu Gothic UI','Hiragino Sans','Malgun Gothic','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;font-weight:900}
 </style>
-<defs><filter id="goo-p1" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" result="n"></feTurbulence><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/>
-<feDisplacementMap in="b" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G" result="d"/>
-<feColorMatrix in="d" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11"/>
+<defs><filter id="toon" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feOffset in="SourceAlpha" dx="-6" dy="-6" result="a"/><feComposite in="SourceAlpha" in2="a" operator="out" result="rs"/>
+<feFlood flood-color="#1A0B2E" flood-opacity=".42"/><feComposite in2="rs" operator="in" result="sh"/>
+<feOffset in="SourceAlpha" dx="4" dy="4" result="b"/><feComposite in="SourceAlpha" in2="b" operator="out" result="rl"/>
+<feGaussianBlur in="rl" stdDeviation="1.2" result="rlb"/>
+<feFlood flood-color="#FFFFFF" flood-opacity=".5"/><feComposite in2="rlb" operator="in" result="hl"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/><feMergeNode in="hl"/></feMerge>
 </filter>
-<filter id="wob-p1" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/>
-</filter><clipPath id="clip-p1"><rect width="590" height="260" rx="26"/></clipPath></defs>
-<g clip-path="url(#clip-p1)">
-<rect width="590" height="260" fill="#0A0A0A"/><rect x="1" y="1" width="588" height="258" rx="25" fill="none" stroke="#232323" stroke-width="2"/>
-<g fill="#FFE600" filter="url(#goo-p1)"><path d="M714.9 56.2C698.7 78.5 656.4 83.1 626.9 90.1C597.3 97.1 562.7 109.4 537.5 98.3C512.4 87.2 482.7 51.3 475.8 23.3C469 -4.7 480.3 -47.5 496.5 -69.7C512.7 -91.9 547.1 -104.8 573.1 -110.1C599.2 -115.4 627.5 -112.4 652.6 -101.3C677.8 -90.2 713.7 -69.6 724.1 -43.3C734.4 -17.1 731.1 34 714.9 56.2Z" ><animate attributeName="d" dur="11s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.3;0.5;0.8;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M714.9 56.2C698.7 78.5 656.4 83.1 626.9 90.1C597.3 97.1 562.7 109.4 537.5 98.3C512.4 87.2 482.7 51.3 475.8 23.3C469 -4.7 480.3 -47.5 496.5 -69.7C512.7 -91.9 547.1 -104.8 573.1 -110.1C599.2 -115.4 627.5 -112.4 652.6 -101.3C677.8 -90.2 713.7 -69.6 724.1 -43.3C734.4 -17.1 731.1 34 714.9 56.2Z;M695.8 45.2C681.3 69.3 658 91.5 630.3 102.7C602.5 113.9 555.3 125.6 529.4 112.4C503.6 99.2 480.9 54.1 475 23.5C469.2 -7 478.8 -45.7 494.4 -70.9C509.9 -96.2 539.4 -118.5 568.3 -128C597.2 -137.4 643 -142.1 667.8 -127.6C692.6 -113.2 712.5 -70.3 717.1 -41.4C721.8 -12.6 710.3 21.2 695.8 45.2Z;M722.9 60.9C707.5 85.4 661.8 97.3 630.6 104C599.5 110.7 560.7 114.7 536 101C511.2 87.3 490.4 51 482.2 21.6C473.9 -7.8 471.3 -53.9 486.6 -75.4C501.9 -97 544.5 -100.6 573.8 -107.7C603 -114.8 637.4 -128.7 662.2 -117.9C687.1 -107.1 712.9 -72.8 723 -43C733.1 -13.2 738.3 36.4 722.9 60.9Z;M686.1 39.6C671.9 60.1 648.5 75.4 625 83C601.5 90.6 570 95.2 545.1 85.2C520.2 75.3 481.5 47.8 475.8 23.4C470 -1.1 496.2 -33.5 510.9 -61.4C525.6 -89.3 541 -138.5 564 -144.1C587 -149.7 624.6 -112.4 649 -94.9C673.3 -77.5 703.9 -62 710.1 -39.6C716.3 -17.1 700.3 19.2 686.1 39.6Z;M714.9 56.2C698.7 78.5 656.4 83.1 626.9 90.1C597.3 97.1 562.7 109.4 537.5 98.3C512.4 87.2 482.7 51.3 475.8 23.3C469 -4.7 480.3 -47.5 496.5 -69.7C512.7 -91.9 547.1 -104.8 573.1 -110.1C599.2 -115.4 627.5 -112.4 652.6 -101.3C677.8 -90.2 713.7 -69.6 724.1 -43.3C734.4 -17.1 731.1 34 714.9 56.2Z"/></path><circle cx="440" cy="40" r="14">
-<animate attributeName="cx" values="440;420;440" dur="6s" begin="0.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
-<animate attributeName="cy" values="40;56;40" dur="6s" begin="0.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></circle><circle cx="530" cy="100" r="10">
-<animate attributeName="cy" values="100;106;300" keyTimes="0;0.35;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.55 0 1 1" dur="4.3s" begin="0.7s" repeatCount="indefinite"/>
-<animate attributeName="r" values="6;10;7.5" keyTimes="0;0.35;1" dur="4.3s" begin="0.7s" repeatCount="indefinite"/></circle></g>
-<text x="560" y="62" text-anchor="end" class="d" font-size="34" fill="#0A0A0A">02</text>
-<text x="30" y="58" class="m" font-size="13" letter-spacing="2.5" fill="#FFE600">★ 0 · PUSHED 12 NOV</text>
-<text x="30" y="100" class="d" font-size="32" fill="#FFFFFF">portio</text>
-<text x="30" y="136" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".78">Something cooking in the lab.</text>
-<rect x="30" y="200" width="51.2" height="30" rx="15" fill="#FFE600" stroke="#FFE600" stroke-width="1.5"/><text x="55.6" y="220" text-anchor="middle" class="m" font-size="13" fill="#0A0A0A">CSS</text>
-<text x="560" y="222" text-anchor="end" class="d" font-size="24" fill="#FFE600">↗</text>
-</g></svg>
+<filter id="boil" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="1" result="n">
+<animate attributeName="seed" values="1;2;3;4" dur="0.6s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#4A4060" fill-opacity=".55"/></pattern><clipPath id="clip-p2"><rect x="2" y="2" width="576" height="246" rx="24"/></clipPath></defs>
+<rect x="12" y="12" width="576" height="246" rx="24" fill="#E8649E" stroke="#0A0810" stroke-width="4"/>
+<rect x="2" y="2" width="576" height="246" rx="24" fill="#1A1524"/>
+<g clip-path="url(#clip-p2)"><rect x="2" y="2" width="576" height="246" fill="url(#dots)"/>
+<g transform="translate(498 64) rotate(8) scale(0.62)"><g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.18;0.94;1" keyTimes="0;0.55;0.8;1" dur="0.7s" begin="0.2s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.3 1;0.45 0 0.55 1;0.45 0 0.55 1"/><g><animateTransform attributeName="transform" type="rotate" values="-5;5;-5" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="3.2s" begin="-0.8s" repeatCount="indefinite"/><g transform="translate(0 0) scale(1.1)"><g filter="url(#toon)"><path d="M-48 -18H-38V8H-48Z" fill="#C9C6D6"/><path d="M48 -18H38V8H48Z" fill="#C9C6D6"/><path d="M-38 -32Q-38 -44 -26 -44H26Q38 -44 38 -32V18Q38 30 26 30H-26Q-38 30 -38 18Z" fill="#8E5CC4"/></g><g fill="none" stroke="#0A0810" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-48 -18H-38V8H-48Z"/><path d="M48 -18H38V8H48Z"/><path d="M-38 -32Q-38 -44 -26 -44H26Q38 -44 38 -32V18Q38 30 26 30H-26Q-38 30 -38 18Z"/></g>
+<path d="M0 -44V-62" fill="none" stroke="#0A0810" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cy="-66" r="8" fill="#FFE600" stroke="#0A0810" stroke-width="3.5"><animate attributeName="fill" values="#FFE600;#F3962B;#FFE600" dur="1.2s" repeatCount="indefinite"/></circle>
+<rect x="-28" y="-28" width="56" height="34" rx="10" fill="#241B36" stroke="#0A0810" stroke-width="3"/><ellipse cx="-12" cy="-12" rx="7" ry="8" fill="#96E7E5"><animate attributeName="ry" values="8;8;0.8;8;8" keyTimes="0;0.86;0.9;0.94;1" dur="3.4s" repeatCount="indefinite"/></ellipse><ellipse cx="12" cy="-12" rx="7" ry="8" fill="#96E7E5"><animate attributeName="ry" values="8;8;0.8;8;8" keyTimes="0;0.86;0.9;0.94;1" dur="3.4s" repeatCount="indefinite"/></ellipse>
+<path d="M-12 16q4 5 8 0t8 0t8 0" fill="none" stroke="#0A0810" stroke-width="3.5" stroke-linecap="round"/></g></g></g></g>
+<g transform="translate(550 160)"><g><animateTransform attributeName="transform" type="translate" values="0 0;-5 6;0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="2.8s" begin="0s" repeatCount="indefinite"/><circle r="7" fill="#3FC0C4" stroke="#0A0810" stroke-width="3.5"/><circle cx="-2.4" cy="-2.4" r="2.1" fill="#96E7E5"/></g></g>
+<text x="28" y="56" class="d" font-size="18" fill="#E8649E">03</text>
+<text x="64" y="55" class="m" font-size="13" letter-spacing="2" fill="#A59DB8">★ 0 · 12 NOV</text>
+<text x="28" y="100" class="d" font-size="30" fill="#FFFFFF" stroke="#0A0810" stroke-width="6" stroke-linejoin="round" paint-order="stroke">portio</text>
+<text x="28" y="136" class="m" font-size="15" fill="#FFFFFF" fill-opacity=".8">Something cooking in the lab.</text>
+<rect x="28" y="190" width="110" height="30" rx="15" fill="#E8649E" stroke="#0A0810" stroke-width="2.5"/><text x="83" y="210" text-anchor="middle" class="m" font-size="13" fill="#0A0810">TypeScript</text><rect x="146" y="190" width="68" height="30" rx="15" fill="#2A2238" stroke="#0A0810" stroke-width="2.5"/><text x="180" y="210" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">React</text><rect x="222" y="190" width="93.2" height="30" rx="15" fill="#2A2238" stroke="#0A0810" stroke-width="2.5"/><text x="268.6" y="210" text-anchor="middle" class="m" font-size="13" fill="#FFFFFF">Three.js</text>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;5 -5;0 0" dur="1.6s" begin="0.6s" repeatCount="indefinite"/>
+<text x="550" y="216" text-anchor="end" class="d" font-size="28" fill="#E8649E" stroke="#0A0810" stroke-width="5" paint-order="stroke">↗</text></g></g>
+<rect x="2" y="2" width="576" height="246" rx="24" fill="none" stroke="#0A0810" stroke-width="4"/>
+<rect x="6" y="6" width="568" height="238" rx="21" fill="none" stroke="#E8649E" stroke-width="2.5" stroke-opacity=".9"/>
+</svg>

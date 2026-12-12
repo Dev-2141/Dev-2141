@@ -3,22 +3,30 @@
   "timezone": "Asia/Kolkata",
   "hero": {
     "name": "Devapriyan",
-    "kicker": "~/ HELLO, WORLD — I AM",
-    "aka": "AKA HEBI ✦ VIBE CODER",
+    "aka": "AKA HEBI",
     "sticker": "OPEN TO COLLAB ✦ VIBE CODING ✦ ",
     "phrases": [
       "I build AI agents & MCP servers.",
       "I ship web apps in TypeScript.",
       "I write Python that talks to hardware."
+    ],
+    "tags": [
+      [
+        "AI",
+        "purple",
+        "robot"
+      ],
+      [
+        "WEB",
+        "teal",
+        "braces"
+      ],
+      [
+        "HARDWARE",
+        "orange",
+        "chip"
+      ]
     ]
-  },
-  "orbit": "✦ HEBI ✦ DEV-2141 ✦ VIBE CODER ✦ STUDENT DEV ✦ AI · WEB · HARDWARE ",
-  "about": {
-    "Kernel": "Student Developer",
-    "OS": "Windows, macOS, Linux, Android, iOS",
-    "IDE": "Visual Studio Code, Visual Studio, IntelliJ IDEA, PyCharm, Eclipse, Xcode",
-    "Software": "AI agents, MCP servers, web apps",
-    "Hardware": "Arduino, spectrum sensing"
   },
   "projects": {
     "max": 6,
