@@ -9,13 +9,13 @@
 <img src="./generated/t-projects.svg" width="100%" alt="Builds"/>
 
 <!-- PROJECTS:START -->
+<a href="https://github.com/Dev-2141/things-to-study"><img src="./generated/project-things-to-study.svg" width="49%" alt="things-to-study"/></a>
 <a href="https://github.com/Dev-2141/vortex-forensics"><img src="./generated/project-vortex-forensics.svg" width="49%" alt="vortex-forensics"/></a>
+<br/>
 <a href="https://github.com/Dev-2141/silent-night-shift"><img src="./generated/project-silent-night-shift.svg" width="49%" alt="silent-night-shift"/></a>
-<br/>
 <a href="https://github.com/Dev-2141/LATO-LATEX_EDITOR"><img src="./generated/project-LATO-LATEX_EDITOR.svg" width="49%" alt="LATO-LATEX_EDITOR"/></a>
-<a href="https://github.com/Dev-2141/scroll-hero-frame"><img src="./generated/project-scroll-hero-frame.svg" width="49%" alt="scroll-hero-frame"/></a>
 <br/>
-<a href="https://github.com/Dev-2141/portio"><img src="./generated/project-portio.svg" width="49%" alt="portio"/></a>
+<a href="https://github.com/Dev-2141/portfolio--trials-"><img src="./generated/project-portfolio--trials-.svg" width="49%" alt="portfolio--trials-"/></a>
 <a href="https://github.com/Dev-2141/THE-DAY"><img src="./generated/project-THE-DAY.svg" width="49%" alt="THE-DAY"/></a>
 <!-- PROJECTS:END -->
 
